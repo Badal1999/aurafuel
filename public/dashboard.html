@@ -117,7 +117,7 @@
             background: var(--surface); border: 1px solid var(--border);
             border-radius: var(--radius-md); cursor: pointer; transition: opacity 0.2s, background 0.2s, border-color 0.2s;
         }
-       .checklist-item.checked {border-color: var(--success);background: #f5fff9; cursor: default;  }        /* 👈 pointer nahi, taaki lage locked hai */
+        .checklist-item.checked { border-color: var(--success); background: #f5fff9; cursor: default; }
         .checklist-item.disabled { opacity: 0.5; pointer-events: none; cursor: not-allowed; }
         .check-emoji { font-size: 20px; width: 24px; text-align: center; }
         .check-info { flex: 1; }
@@ -168,7 +168,7 @@
         .toast.warning { background: var(--warning); color: #1a1a1a; }
         .toast.error { background: var(--error); }
 
-        #weightMiniCard {cursor: default;   /* pointer nahi, clickable feel nahi */}
+        #weightMiniCard { cursor: default; }
 
         @media (max-width: 380px) {
             .calorie-card { padding: 16px; }
@@ -190,10 +190,10 @@
             <div class="icon-circle" id="notificationBtn">🔔<span class="badge-dot"></span></div>
         </div>
         <div class="dropdown-menu" id="dropdownMenu">
-             <div class="dropdown-item" id="dropdownViewDiet">📋 View Diet Plan</div>
-             <div class="dropdown-item" id="dropdownViewSplit">🏋️ View Workout Split</div>
-             <div class="dropdown-item" id="dropdownViewRun">🏃 Start a Run</div>
-             <div class="dropdown-item" id="dropdownLogout">🚪 Logout</div>
+            <div class="dropdown-item" id="dropdownViewDiet">📋 View Diet Plan</div>
+            <div class="dropdown-item" id="dropdownViewSplit">🏋️ View Workout Split</div>
+            <div class="dropdown-item" id="dropdownViewRun">🏃 Start a Run</div>
+            <div class="dropdown-item" id="dropdownLogout">🚪 Logout</div>
         </div>
     </header>
 
@@ -266,7 +266,6 @@
 
 <script>
 (function() {
-    // ─── Safe storage parse ───
     function safeParse(key) {
         try {
             return JSON.parse(localStorage.getItem(key) || sessionStorage.getItem(key) || 'null');
@@ -279,14 +278,13 @@
     const token = localStorage.getItem('aurafuel_token') || sessionStorage.getItem('aurafuel_token');
     const today = new Date().toISOString().split('T')[0];
 
-    // ─── Notification cache ───
     let NOTIF_OK = ('Notification' in window) && Notification.permission === 'granted';
     function notify(title, body, icon = '⚡') {
         if (!NOTIF_OK) return;
         try { new Notification(title, { body, icon }); } catch(e) {}
     }
 
-    // ─── DOM refs (cached once) ───
+    // DOM refs
     const avatarLetter       = document.getElementById('avatarLetter');
     const dropdownMenu       = document.getElementById('dropdownMenu');
     const greetingTime       = document.getElementById('greetingTime');
@@ -309,7 +307,7 @@
     const weightMiniCard     = document.getElementById('weightMiniCard');
     const notificationBtn    = document.getElementById('notificationBtn');
 
-    // ─── User info ───
+    // User info
     const firstName = currentUser.fullName?.split(' ')[0] || 'User';
     avatarLetter.textContent = firstName.charAt(0).toUpperCase();
     userNameDisplay.textContent = firstName;
@@ -324,31 +322,20 @@
     let weight = currentUser.weight || 75;
     const height = 165;
 
-<<<<<<< HEAD
+    // Meal config
     const mealNames = ['breakfast', 'lunch', 'pre_workout', 'post_workout', 'dinner'];
     const mealIcons = { breakfast: '🌅', lunch: '🌇', pre_workout: '⚡', post_workout: '🔄', dinner: '🌙' };
-    const mealPercent = { breakfast: 0.25, lunch: 0.35, pre_workout: 0.05, post_workout: 0.10, dinner: 0.25 };
-=======
-    // ─── Meal config (static, precompute names) ───
-    const mealNames  = ['breakfast', 'lunch', 'pre_workout', 'post_workout', 'dinner'];
-    const mealIcons  = { breakfast: '🌅', lunch: '🌇', pre_workout: '⚡', post_workout: '🔄', dinner: '🌙' };
     const prettyNameCache = {};
     mealNames.forEach(m => {
         prettyNameCache[m] = m.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
     });
->>>>>>> 177d6e9 (added new featurs)
 
     const mealTargets = {};
     mealNames.forEach(m => mealTargets[m] = 0);
     let dailyTarget = 0;
     let trackerEnabled = false;
 
-<<<<<<< HEAD
-    // 🆕 Caching variables (optimistic UI)
-    let cachedMealChecks = [];      // array of mealType strings
-    let cachedExerciseChecked = false;
-=======
-    // ─── State ───
+    // State
     let cachedMealChecks = [];
     let cachedExerciseChecked = false;
     let waterCached = 0;
@@ -356,7 +343,6 @@
     let waterSyncTimer = null;
     let checklistBuilt = false;
     let lastAllDone = false;
->>>>>>> 177d6e9 (added new featurs)
 
     let reminderInterval = null;
     let waterReminderInterval = null;
@@ -371,15 +357,12 @@
         dinner:       { start: 19, end: 21, name: 'Dinner' }
     };
 
-    // ─── API helpers ───
+    // API helpers
     async function fetchMealChecks() {
-        const res = await fetch(`/api/tracker/meal/${today}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
+        const res = await fetch(`/api/tracker/meal/${today}`, { headers: { 'Authorization': `Bearer ${token}` } });
         const data = await res.json();
         return data.meals || [];
     }
-
     async function toggleMealAPI(meal) {
         const res = await fetch('/api/tracker/meal', {
             method: 'POST',
@@ -388,15 +371,11 @@
         });
         return await res.json();
     }
-
     async function fetchExerciseCheck() {
-        const res = await fetch(`/api/tracker/exercise/${today}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
+        const res = await fetch(`/api/tracker/exercise/${today}`, { headers: { 'Authorization': `Bearer ${token}` } });
         const data = await res.json();
         return data.checked;
     }
-
     async function toggleExerciseAPI() {
         const res = await fetch('/api/tracker/exercise', {
             method: 'POST',
@@ -405,131 +384,26 @@
         });
         return await res.json();
     }
-
     async function fetchWaterGlasses() {
-        const res = await fetch('/api/tracker/water/today', {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
+        const res = await fetch('/api/tracker/water/today', { headers: { 'Authorization': `Bearer ${token}` } });
         const data = await res.json();
         return data.glasses || 0;
     }
-
-<<<<<<< HEAD
-    async function addWaterGlass() {
-        await fetch('/api/water', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ date: today })
-        });
-    }
-
-=======
->>>>>>> 177d6e9 (added new featurs)
     async function fetchStreak() {
-        const res = await fetch('/api/tracker/streak', {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
+        const res = await fetch('/api/tracker/streak', { headers: { 'Authorization': `Bearer ${token}` } });
         const data = await res.json();
         return data.streak || 0;
     }
 
-<<<<<<< HEAD
-    // ─── Setup check (use latest plan) ───
-    async function checkUserSetup() {
-        try {
-            const [mealRes, exerciseRes] = await Promise.all([
-                fetch(`/api/meals/latest`, { headers: { 'Authorization': `Bearer ${token}` } }),
-                fetch(`/api/exercise/latest`, { headers: { 'Authorization': `Bearer ${token}` } })
-            ]);
-
-            const mealData = await mealRes.json();
-            const exerciseData = await exerciseRes.json();
-
-            const latestMeals = mealData.meals || [];
-            const hasMeals = latestMeals.length === 5;
-            const hasExercise = exerciseData.exercise ? true : false;
-
-            trackerEnabled = hasMeals && hasExercise;
-
-            if (!trackerEnabled) {
-                showSetupBanner();
-            } else {
-                setupBanner.style.display = 'none';
-                enableChecklist();
-            }
-        } catch (err) {
-            console.error('Setup check failed:', err);
-            trackerEnabled = false;
-            showSetupBanner();
-        }
-    }
-
-=======
-    // ─── Setup banner ───
->>>>>>> 177d6e9 (added new featurs)
     function showSetupBanner() {
         setupBanner.style.display = 'flex';
         setupBanner.onclick = () => window.location.href = 'onboarding.html';
         showToast('⚠️ Please create your diet plan & workout split first!', 'warning');
     }
 
-<<<<<<< HEAD
-    function disableChecklist() {
-        document.querySelectorAll('#mealChecklist .checklist-item, #exerciseCheck').forEach(el => el.classList.add('disabled'));
-    }
-
-    function enableChecklist() {
-        document.querySelectorAll('#mealChecklist .checklist-item, #exerciseCheck').forEach(el => el.classList.remove('disabled'));
-    }
-
-    // ─── Load meal targets (actual calories) ───
-    async function loadMealTargets() {
-        try {
-            const res = await fetch(`/api/meals/latest`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            const data = await res.json();
-            const meals = data.meals || [];
-            meals.forEach(meal => {
-                if (mealTargets.hasOwnProperty(meal.mealType)) {
-                    mealTargets[meal.mealType] = meal.totalCalories || 0;
-                }
-            });
-        } catch (err) {}
-        dailyTarget = Object.values(mealTargets).reduce((a,b) => a+b, 0);
-        if (dailyTarget === 0) {
-            let bmr;
-            if (gender === 'male') bmr = Math.round(10*weight + 6.25*height - 5*age + 5);
-            else bmr = Math.round(10*weight + 6.25*height - 5*age - 161);
-            if (goal === 'weight_loss') dailyTarget = bmr - 500;
-            else if (goal === 'muscle_gain') dailyTarget = bmr + 500;
-            else dailyTarget = bmr;
-        }
-        dailyGoalDisplay.textContent = dailyTarget.toLocaleString();
-        goalCalSpan.textContent = dailyTarget.toLocaleString();
-    }
-
-    // ─── UI Updates (with cache) ───
-    async function updateProgress() {
-        if (!trackerEnabled) return;
-        const meals = cachedMealChecks;
-        let consumed = 0;
-        meals.forEach(meal => { consumed += (mealTargets[meal] || 0); });
-        const percent = dailyTarget > 0 ? Math.min(Math.round((consumed / dailyTarget)*100), 100) : 0;
-        consumedCal.textContent = consumed;
-        remainingCal.textContent = Math.max(dailyTarget - consumed, 0).toLocaleString() + ' kcal remaining';
-        ringPercent.textContent = percent + '%';
-        const deg = (percent/100)*360;
-        calorieRing.style.background = `conic-gradient(#1a1a1a ${deg}deg, #e5e5e5 ${deg}deg)`;
-    }
-
-    async function renderChecklist() {
-        const meals = trackerEnabled ? cachedMealChecks : [];
-=======
-    // ─── Build checklist ONCE ───
+    // Build checklist ONCE
     function buildChecklistOnce() {
         if (checklistBuilt) return;
->>>>>>> 177d6e9 (added new featurs)
         mealChecklist.innerHTML = '';
         mealNames.forEach(meal => {
             const div = document.createElement('div');
@@ -549,12 +423,7 @@
         checklistBuilt = true;
     }
 
-<<<<<<< HEAD
-        exerciseCheck.classList.toggle('checked', cachedExerciseChecked);
-        exerciseCheckBox.textContent = cachedExerciseChecked ? '✓' : '';
-=======
     function handleMealClick(meal) {
->>>>>>> 177d6e9 (added new featurs)
         if (!trackerEnabled) {
             showToast('⚠️ Complete your diet plan first!', 'warning');
             return;
@@ -562,7 +431,6 @@
         toggleMeal(meal);
     }
 
-    // ─── Refresh UI (no DOM rebuild) ───
     function refreshChecklistUI() {
         const items = mealChecklist.querySelectorAll('.checklist-item');
         items.forEach(el => {
@@ -577,56 +445,8 @@
         exerciseCheckBox.textContent = cachedExerciseChecked ? '✓' : '';
     }
 
-    // ─── Progress (sync, no async) ───
     function updateProgress() {
         if (!trackerEnabled) return;
-<<<<<<< HEAD
-
-        // Optimistic update
-        const idx = cachedMealChecks.indexOf(meal);
-        if (idx > -1) cachedMealChecks.splice(idx, 1);
-        else cachedMealChecks.push(meal);
-
-        // Instant UI refresh
-        await renderChecklist();
-        await updateProgress();
-        await checkAllDone();
-
-        // Background sync (non-blocking)
-        toggleMealAPI(meal)
-            .then(result => {
-                if (result.checked !== (idx === -1)) {
-                    // Rare mismatch: re-sync
-                    fetchMealChecks().then(serverChecks => {
-                        cachedMealChecks = serverChecks;
-                        renderChecklist();
-                        updateProgress();
-                    });
-                }
-            })
-            .catch(err => console.error('Meal toggle sync failed:', err));
-    }
-
-    exerciseCheck.addEventListener('click', async () => {
-        if (!trackerEnabled) return;
-        cachedExerciseChecked = !cachedExerciseChecked;
-        exerciseCheck.classList.toggle('checked', cachedExerciseChecked);
-        exerciseCheckBox.textContent = cachedExerciseChecked ? '✓' : '';
-        await checkAllDone();
-        toggleExerciseAPI().catch(err => console.error('Exercise toggle sync failed:', err));
-    });
-
-    async function checkAllDone() {
-        const meals = cachedMealChecks;
-        const exChecked = cachedExerciseChecked;
-        if (meals.length === mealNames.length && exChecked) {
-            const msg = '🎉 All meals done! You\'re a rockstar! 🚀';
-            showToast(msg, 'success');
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try { new Notification('🎉 Mission Complete!', { body: msg, icon: '⚡' }); } catch(e) {}
-            }
-        }
-=======
         let consumed = 0;
         cachedMealChecks.forEach(meal => { consumed += (mealTargets[meal] || 0); });
         const percent = dailyTarget > 0 ? Math.min(Math.round((consumed / dailyTarget) * 100), 100) : 0;
@@ -637,84 +457,66 @@
         calorieRing.style.background = `conic-gradient(#1a1a1a ${deg}deg, #e5e5e5 ${deg}deg)`;
     }
 
-    // ─── Meal toggle (optimistic, revert on fail) ───
-   function toggleMeal(meal) {
-    if (!trackerEnabled) return;
+    // Meal toggle — one-way
+    function toggleMeal(meal) {
+        if (!trackerEnabled) return;
+        if (cachedMealChecks.includes(meal)) {
+            showToast('✅ Already logged for today!', 'success');
+            return;
+        }
+        cachedMealChecks.push(meal);
+        refreshChecklistUI();
+        updateProgress();
+        checkAllDone();
 
-    // 🔒 One-way: already checked → cannot uncheck
-    if (cachedMealChecks.includes(meal)) {
-        showToast('✅ Already logged for today!', 'success');
-        return;
->>>>>>> 177d6e9 (added new featurs)
+        toggleMealAPI(meal)
+            .then(result => {
+                if (!result.checked && cachedMealChecks.includes(meal)) {
+                    fetchMealChecks().then(serverChecks => {
+                        cachedMealChecks = serverChecks;
+                        refreshChecklistUI();
+                        updateProgress();
+                    });
+                }
+            })
+            .catch(err => {
+                console.error('Meal toggle sync failed:', err);
+                const i = cachedMealChecks.indexOf(meal);
+                if (i > -1) cachedMealChecks.splice(i, 1);
+                refreshChecklistUI();
+                updateProgress();
+                showToast('❌ Sync failed, try again', 'error');
+            });
     }
 
-    // Sirf add kar sakte hain, remove nahi
-    cachedMealChecks.push(meal);
+    // Exercise toggle — one-way
+    exerciseCheck.addEventListener('click', () => {
+        if (!trackerEnabled) return;
+        if (cachedExerciseChecked) {
+            showToast('✅ Workout already logged for today!', 'success');
+            return;
+        }
+        cachedExerciseChecked = true;
+        refreshChecklistUI();
+        checkAllDone();
 
-    refreshChecklistUI();
-    updateProgress();
-    checkAllDone();
+        toggleExerciseAPI()
+            .then(result => {
+                if (!result.checked && cachedExerciseChecked) {
+                    fetchExerciseCheck().then(serverChecked => {
+                        cachedExerciseChecked = serverChecked;
+                        refreshChecklistUI();
+                    });
+                }
+            })
+            .catch(err => {
+                console.error('Exercise toggle sync failed:', err);
+                cachedExerciseChecked = false;
+                refreshChecklistUI();
+                showToast('❌ Sync failed, try again', 'error');
+            });
+    });
 
-    toggleMealAPI(meal)
-        .then(result => {
-            // Agar server ne check accept nahi kiya (rare) → resync
-            if (!result.checked && cachedMealChecks.includes(meal)) {
-                fetchMealChecks().then(serverChecks => {
-                    cachedMealChecks = serverChecks;
-                    refreshChecklistUI();
-                    updateProgress();
-                });
-            }
-        })
-        .catch(err => {
-            console.error('Meal toggle sync failed:', err);
-            // API fail → revert (kyunki check save nahi hua)
-            const i = cachedMealChecks.indexOf(meal);
-            if (i > -1) cachedMealChecks.splice(i, 1);
-            refreshChecklistUI();
-            updateProgress();
-            showToast('❌ Sync failed, try again', 'error');
-        });
-}
-    // ─── Exercise toggle ───
-   exerciseCheck.addEventListener('click', () => {
-    if (!trackerEnabled) return;
-
-    // 🔒 One-way: already checked → cannot uncheck
-    if (cachedExerciseChecked) {
-        showToast('✅ Workout already logged for today!', 'success');
-        return;
-    }
-<<<<<<< HEAD
-    document.getElementById('waterMiniCard').addEventListener('click', async () => {
-        await addWaterGlass();
-        await updateWater();
-=======
-
-    // Sirf check kar sakte hain, uncheck nahi
-    cachedExerciseChecked = true;
-    refreshChecklistUI();
-    checkAllDone();
-
-    toggleExerciseAPI()
-        .then(result => {
-            // Agar server ne check accept nahi kiya (rare) → resync
-            if (!result.checked && cachedExerciseChecked) {
-                fetchExerciseCheck().then(serverChecked => {
-                    cachedExerciseChecked = serverChecked;
-                    refreshChecklistUI();
-                });
-            }
-        })
-        .catch(err => {
-            console.error('Exercise toggle sync failed:', err);
-            // API fail → revert (kyunki check save nahi hua)
-            cachedExerciseChecked = false;
-            refreshChecklistUI();
-            showToast('❌ Sync failed, try again', 'error');
-        });
-});
-    // ─── All-done check (fires once) ───
     function checkAllDone() {
         const allDone = cachedMealChecks.length === mealNames.length && cachedExerciseChecked;
         if (allDone && !lastAllDone) {
@@ -725,7 +527,7 @@
         lastAllDone = allDone;
     }
 
-    // ─── Water (cache + debounce) ───
+    // Water — cache + debounce
     function updateWaterUI(n) {
         waterCount.textContent = Math.min(n, 8);
     }
@@ -738,10 +540,8 @@
         waterCached++;
         pendingWaterAdds++;
         updateWaterUI(waterCached);
->>>>>>> 177d6e9 (added new featurs)
         showToast('💧 +1 Water Glass!');
 
-        // Debounce: 800ms me jitne clicks, batch me POST
         clearTimeout(waterSyncTimer);
         waterSyncTimer = setTimeout(async () => {
             const n = pendingWaterAdds;
@@ -760,14 +560,12 @@
         }, 800);
     });
 
-    // ─── Weight (kept as-is) ───
-    // ─── Weight (read-only display, no input) ───
-function updateWeight() {
-    weightValue.textContent = weight;
-}
-// ❌ click listener hataya — user ab weight change nahi kar sakta dashboard se
+    // Weight — read-only
+    function updateWeight() {
+        weightValue.textContent = weight;
+    }
 
-    // ─── Reminders ───
+    // Reminders
     function getCurrentMealWindow() {
         const h = new Date().getHours();
         for (const meal of mealNames) {
@@ -776,7 +574,6 @@ function updateWeight() {
         }
         return null;
     }
-
     function getNextUpcomingMeal() {
         const h = new Date().getHours();
         for (const meal of mealNames) {
@@ -784,14 +581,6 @@ function updateWeight() {
         }
         return null;
     }
-
-    const mealWindows = {
-        breakfast: { start: 7, end: 9, name: 'Breakfast' },
-        lunch: { start: 12, end: 14, name: 'Lunch' },
-        pre_workout: { start: 15, end: 17, name: 'Pre-Workout' },
-        post_workout: { start: 17, end: 19, name: 'Post-Workout' },
-        dinner: { start: 19, end: 21, name: 'Dinner' }
-    };
 
     async function runReminderCheck() {
         const currentMeal = getCurrentMealWindow();
@@ -832,19 +621,7 @@ function updateWeight() {
     }
 
     async function sendWaterReminder() {
-<<<<<<< HEAD
-        const glasses = await fetchWaterGlasses();
-        if (glasses < 8) {
-            const remaining = 8 - glasses;
-            const msg = `💧 Time to drink water! ${glasses}/8 glasses. ${remaining} more.`;
-            showToast(msg, 'warning');
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try { new Notification('💧 Stay Hydrated!', { body: msg, icon: '⚡' }); } catch(e) {}
-            }
-        } else {
-=======
         if (waterCached >= 8) {
->>>>>>> 177d6e9 (added new featurs)
             if (waterReminderInterval) { clearInterval(waterReminderInterval); waterReminderInterval = null; }
             return;
         }
@@ -856,11 +633,9 @@ function updateWeight() {
 
     function startWaterReminder() {
         if (waterReminderInterval) clearInterval(waterReminderInterval);
-        // No immediate fire on load — sirf interval se
         waterReminderInterval = setInterval(sendWaterReminder, 3600000);
     }
 
-    // ─── Toast ───
     function showToast(msg, type = 'success') {
         toast.textContent = msg;
         toast.className = 'toast';
@@ -870,7 +645,7 @@ function updateWeight() {
         setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
-    // ─── Notification bell (enables permission on gesture) ───
+    // Notification bell
     notificationBtn.addEventListener('click', () => {
         if (!('Notification' in window)) return;
         if (Notification.permission === 'default') {
@@ -887,7 +662,7 @@ function updateWeight() {
         }
     });
 
-    // ─── Dropdown ───
+    // Dropdown
     avatarLetter.addEventListener('click', (e) => { e.stopPropagation(); dropdownMenu.classList.toggle('show'); });
     document.addEventListener('click', () => dropdownMenu.classList.remove('show'));
     document.getElementById('dropdownViewDiet').addEventListener('click', () => window.location.href = 'onboarding.html');
@@ -907,23 +682,8 @@ function updateWeight() {
         if (waterSyncTimer) clearTimeout(waterSyncTimer);
     });
 
-    // ─── INITIAL LOAD (single Promise.all) ───
+    // INIT — single Promise.all
     (async () => {
-<<<<<<< HEAD
-        await loadMealTargets();
-        await checkUserSetup();
-
-        // Cache populate from server
-        cachedMealChecks = await fetchMealChecks();
-        cachedExerciseChecked = await fetchExerciseCheck();
-
-        await renderChecklist();
-        await updateProgress();
-        await updateWater();
-        updateWeight();
-        await updateStreak();
-
-=======
         const [mealsLatest, exerciseLatest, mealChecks, exerciseChecked, glasses, streak] = await Promise.all([
             fetch('/api/meals/latest',    { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()).catch(() => ({ meals: [] })),
             fetch('/api/exercise/latest', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()).catch(() => ({})),
@@ -933,7 +693,6 @@ function updateWeight() {
             fetchStreak().catch(() => 0)
         ]);
 
-        // 1. Meal targets from latest plan
         const meals = mealsLatest.meals || [];
         meals.forEach(meal => {
             if (mealTargets.hasOwnProperty(meal.mealType)) {
@@ -942,7 +701,6 @@ function updateWeight() {
         });
         dailyTarget = Object.values(mealTargets).reduce((a, b) => a + b, 0);
 
-        // BMR fallback
         if (dailyTarget === 0) {
             let bmr;
             if (gender === 'male') bmr = Math.round(10 * weight + 6.25 * height - 5 * age + 5);
@@ -954,7 +712,6 @@ function updateWeight() {
         dailyGoalDisplay.textContent = dailyTarget.toLocaleString();
         goalCalSpan.textContent      = dailyTarget.toLocaleString();
 
-        // 2. Tracker gating
         const hasMeals = meals.length === 5;
         const hasExercise = !!exerciseLatest.exercise;
         trackerEnabled = hasMeals && hasExercise;
@@ -962,12 +719,10 @@ function updateWeight() {
         if (!trackerEnabled) showSetupBanner();
         else                 setupBanner.style.display = 'none';
 
-        // 3. Hydrate state
         cachedMealChecks = mealChecks;
         cachedExerciseChecked = exerciseChecked;
         waterCached = glasses;
 
-        // 4. First paint
         buildChecklistOnce();
         refreshChecklistUI();
         updateProgress();
@@ -975,8 +730,6 @@ function updateWeight() {
         updateWeight();
         streakCount.textContent = streak;
 
-        // 5. Timers
->>>>>>> 177d6e9 (added new featurs)
         startMealReminderSystem();
         startWaterReminder();
     })();

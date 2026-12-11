@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>⚡ auraFuel · Run</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #fafafa;
+            --border: #e5e5e5;
+            --text-primary: #1a1a1a;
+            --text-secondary: #8c8c8c;
+            --text-tertiary: #b0b0b0;
+            --accent: #f97316;
+            --accent-glow: rgba(249,115,22,0.35);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --shadow-lg: 0 12px 28px rgba(0,0,0,0.12);
+            --radius-md: 16px;
+            --radius-full: 999px;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f5f5f5; color: var(--text-primary);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 16px;
+        }
+        .app-shell {
+            width: 100%; max-width: 420px; height: 720px; max-height: calc(100dvh - 32px);
+            background: var(--bg); border-radius: 24px; overflow: hidden;
+            box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+            display: flex; flex-direction: column; position: relative;
+        }
+
+        /* ─── Header ─── */
+        .header {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px 20px 12px 20px; border-bottom: 1px solid var(--border);
+        }
+        .back-btn {
+            width: 38px; height: 38px; border-radius: 50%; background: var(--surface);
+            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 18px;
+        }
+        .header-title { font-size: 17px; font-weight: 700; }
+
+        /* ─── Views ─── */
+        .view { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .view.active { display: flex; }
+
+        /* ─── TWO ACTION CARDS (modern) ─── */
+        .card-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+            width: 100%; margin-bottom: 36px;
+        }
+        .action-card {
+            position: relative; overflow: hidden;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px 16px 16px 16px;
+            text-align: left; cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+            transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s;
+            display: flex; flex-direction: column;
+            min-height: 118px;
+        }
+        .action-card::before {
+            content: ''; position: absolute; inset: 0;
+            border-radius: 20px; padding: 1.5px;
+            background: linear-gradient(135deg, rgba(249,115,22,0.35), rgba(249,115,22,0.05) 60%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+            pointer-events: none; opacity: 0;
+            transition: opacity 0.25s;
+        }
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(249,115,22,0.12), 0 4px 12px rgba(0,0,0,0.06);
+            border-color: rgba(249,115,22,0.25);
+        }
+        .action-card:hover::before { opacity: 1; }
+        .action-card:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .card-icon {
+            width: 44px; height: 44px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff7ed, #ffedd5);
+            border: 1px solid rgba(249,115,22,0.15);
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.8), 0 2px 6px rgba(249,115,22,0.08);
+        }
+        .card-name {
+            font-size: 15px; font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.2px;
+            margin-bottom: 3px;
+        }
+        .card-sub {
+            font-size: 11.5px; color: var(--text-secondary);
+            font-weight: 600;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .card-sub::before {
+            content: ''; width: 5px; height: 5px; border-radius: 50%;
+            background: var(--accent); opacity: 0.7;
+            flex-shrink: 0;
+        }
+
+        /* ─── IDLE big run button ─── */
+        .big-run-btn {
+            width: 200px; height: 200px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fb923c, var(--accent));
+            color: #fff; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 6px;
+            cursor: pointer; border: none; user-select: none;
+            box-shadow: 0 20px 60px var(--accent-glow), 0 0 0 12px rgba(249,115,22,0.08);
+            transition: transform 0.15s ease;
+            animation: breathe 2.8s ease-in-out infinite;
+        }
+        .big-run-btn:active { transform: scale(0.95); }
+        @keyframes breathe {
+            0%, 100% { box-shadow: 0 20px 60px var(--accent-glow), 0 0 0 12px rgba(249,115,22,0.08); }
+            50%      { box-shadow: 0 20px 60px var(--accent-glow), 0 0 0 24px rgba(249,115,22,0.04); }
+        }
+        .big-run-btn .icon { font-size: 42px; }
+        .big-run-btn .label { font-size: 20px; font-weight: 800; letter-spacing: 3px; }
+
+        .selected-pill {
+            margin-top: 20px; padding: 8px 18px;
+            background: #fff7ed; color: var(--accent);
+            border-radius: var(--radius-full); font-size: 13px; font-weight: 700;
+            border: 1px solid rgba(249,115,22,0.25);
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .idle-hint { margin-top: 14px; font-size: 13px; color: var(--text-secondary); font-weight: 500; text-align: center; }
+
+        /* ─── RUNNING ─── */
+        .paused-badge {
+            background: var(--warning); color: #1a1a1a; padding: 6px 16px;
+            border-radius: var(--radius-full); font-size: 11px; font-weight: 800;
+            letter-spacing: 1.5px; margin-bottom: 20px;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .stat-huge {
+            font-size: 72px; font-weight: 200; letter-spacing: -3px; line-height: 1;
+            font-variant-numeric: tabular-nums; color: var(--text-primary);
+        }
+        .stat-huge .unit { font-size: 22px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
+        .stat-label {
+            font-size: 11px; font-weight: 700; color: var(--text-tertiary);
+            text-transform: uppercase; letter-spacing: 1.5px;
+            margin-top: 4px; margin-bottom: 32px;
+        }
+        .stat-row { display: flex; gap: 40px; margin-bottom: 40px; }
+        .stat-col { text-align: center; }
+        .stat-mid {
+            font-size: 30px; font-weight: 300; letter-spacing: -0.5px;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-sm-label {
+            font-size: 10px; font-weight: 700; color: var(--text-tertiary);
+            text-transform: uppercase; letter-spacing: 1.2px; margin-top: 4px;
+        }
+
+        /* ─── MAIN BUTTON (tap = pause/resume, hold = end) ─── */
+        .main-btn-wrap {
+            position: relative; width: 128px; height: 128px;
+            display: flex; align-items: center; justify-content: center;
+            user-select: none;
+        }
+        .hold-ring {
+            position: absolute; inset: 0; border-radius: 50%;
+            background: transparent;
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+        }
+        .main-btn {
+            width: 96px; height: 96px; border-radius: 50%; border: none;
+            color: #fff; font-size: 32px; cursor: pointer; user-select: none;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--error);
+            box-shadow: 0 10px 30px rgba(239,68,68,0.35);
+            transition: background 0.25s, transform 0.1s;
+            position: relative; z-index: 2;
+        }
+        .main-btn.paused {
+            background: var(--success);
+            box-shadow: 0 10px 30px rgba(16,185,129,0.35);
+        }
+        .main-btn:active { transform: scale(0.95); }
+        .main-btn-wrap.holding .main-btn { transform: scale(0.93); }
+        .main-btn-hint {
+            margin-top: 14px; font-size: 11px; font-weight: 700;
+            color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 1.2px;
+            text-align: center;
+        }
+
+        /* ─── COUNTDOWN ─── */
+        .countdown-overlay {
+            position: absolute; inset: 0; background: rgba(255,255,255,0.98);
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 300;
+        }
+        .countdown-overlay.show { display: flex; }
+        .countdown-num {
+            font-size: 140px; font-weight: 200; color: var(--accent);
+            line-height: 1; font-variant-numeric: tabular-nums;
+        }
+        @keyframes pop {
+            0%   { transform: scale(0.5); opacity: 0; }
+            50%  { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .countdown-hint { margin-top: 24px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+
+        /* ─── OVERLAYS ─── */
+        .overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.4);
+            display: none; align-items: flex-end; z-index: 200;
+        }
+        .overlay.show { display: flex; }
+        .sheet {
+            width: 100%; background: var(--bg);
+            border-radius: 24px 24px 0 0; padding: 24px 20px;
+            max-height: 90%; overflow-y: auto;
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .sheet-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+        .sheet-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 20px; }
+
+        /* ─── ACTIVITY overlay content ─── */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+            margin-bottom: 4px;
+        }
+        .stat-box {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-md); padding: 14px 8px; text-align: center;
+        }
+        .stat-big {
+            font-size: 18px; font-weight: 700; color: var(--text-primary);
+            font-variant-numeric: tabular-nums; line-height: 1.2;
+        }
+        .stat-mini {
+            font-size: 10px; color: var(--text-secondary); font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;
+        }
+        .runs-list {
+            display: flex; flex-direction: column; gap: 8px; margin-top: 10px;
+        }
+        .run-card {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px; background: var(--surface);
+            border: 1px solid var(--border); border-radius: var(--radius-md);
+        }
+        .run-emoji { font-size: 22px; }
+        .run-info { flex: 1; }
+        .run-name { font-size: 14px; font-weight: 700; }
+        .run-meta { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+        .run-time {
+            font-size: 11.5px; color: var(--accent); font-weight: 700;
+            margin-top: 3px; font-variant-numeric: tabular-nums;
+        }
+        .run-delete {
+            width: 30px; height: 30px; border-radius: 50%; background: #fff1f2;
+            border: 1px solid #fecaca; color: var(--error); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 14px;
+        }
+        .empty-state {
+            text-align: center; color: var(--text-tertiary); font-size: 13px;
+            padding: 24px 0;
+        }
+
+        .date-header {
+            font-size: 11px; font-weight: 800; color: var(--text-tertiary);
+            text-transform: uppercase; letter-spacing: 1.2px;
+            margin: 18px 0 8px 4px;
+        }
+        .date-header:first-child { margin-top: 4px; }
+
+        /* ─── SUMMARY rows ─── */
+        .summary-row {
+            display: flex; justify-content: space-between; padding: 12px 0;
+            border-bottom: 1px solid var(--border); font-size: 14px;
+        }
+        .summary-row:last-of-type { border-bottom: none; }
+        .summary-label { color: var(--text-secondary); font-weight: 500; }
+        .summary-value { font-weight: 700; }
+        .input-field {
+            width: 100%; padding: 14px; border: 1px solid var(--border);
+            border-radius: var(--radius-md); font-size: 18px; font-weight: 700;
+            text-align: center; background: var(--surface); color: var(--text-primary);
+            margin-top: 6px;
+        }
+        .input-field:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+        .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        .btn-primary {
+            background: var(--accent); color: #fff; border: none;
+            border-radius: var(--radius-md); padding: 15px;
+            font-size: 15px; font-weight: 700; cursor: pointer;
+        }
+        .btn-primary:disabled { opacity: 0.5; }
+        .btn-secondary {
+            background: var(--surface); color: var(--text-primary);
+            border: 1px solid var(--border); border-radius: var(--radius-md);
+            padding: 15px; font-size: 15px; font-weight: 700; cursor: pointer;
+        }
+        .section-label {
+            font-size: 11px; font-weight: 700; color: var(--text-secondary);
+            text-transform: uppercase; letter-spacing: 0.8px;
+        }
+
+        /* ─── TYPE GRID (in guided runs) ─── */
+        .type-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+        }
+        .type-chip {
+            padding: 12px 6px; text-align: center; border-radius: var(--radius-md);
+            border: 1px solid var(--border); background: var(--surface);
+            cursor: pointer; font-size: 11px; font-weight: 600; color: var(--text-primary);
+            transition: all 0.15s; user-select: none;
+        }
+        .type-chip .emoji { display: block; font-size: 22px; margin-bottom: 6px; }
+        .type-chip.active {
+            border-color: var(--accent); background: #fff7ed; color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(249,115,22,0.15);
+        }
+        .type-chip:active { transform: scale(0.96); }
+
+        /* ─── Toast ─── */
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--success); color: #fff; padding: 10px 22px;
+            border-radius: var(--radius-full); font-size: 13px; font-weight: 600;
+            z-index: 1000; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s; max-width: 90%; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+        .toast.warning { background: var(--warning); color: #1a1a1a; }
+        .toast.error { background: var(--error); }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header class="header">
+        <div class="back-btn" id="backBtn">←</div>
+        <div class="header-title">🏃 Run</div>
+    </header>
+
+    <!-- IDLE -->
+    <div class="view active" id="idleView">
+        <div class="card-row">
+            <button class="action-card" id="activityCard">
+                <div class="card-icon">📊</div>
+                <div class="card-name">Activity</div>
+                <div class="card-sub" id="activitySub">View your runs</div>
+            </button>
+            <button class="action-card" id="guidedRunsCard">
+                <div class="card-icon">🎯</div>
+                <div class="card-name">Guided Runs</div>
+                <div class="card-sub">9 run types</div>
+            </button>
+        </div>
+
+        <button class="big-run-btn" id="startBtn">
+            <span class="icon">🏃</span>
+            <span class="label">RUN</span>
+        </button>
+
+        <div class="selected-pill" id="selectedPill">🐢 Easy Jog</div>
+        <div class="idle-hint">Tap to start</div>
+    </div>
+
+    <!-- RUNNING -->
+    <div class="view" id="runView">
+        <div class="paused-badge" id="pausedBadge" style="display:none;">PAUSED</div>
+
+        <div class="stat-huge">
+            <span id="distVal">0.00</span><span class="unit"> km</span>
+        </div>
+        <div class="stat-label">Distance</div>
+
+        <div class="stat-row">
+            <div class="stat-col">
+                <div class="stat-mid" id="timeVal">00:00:00</div>
+                <div class="stat-sm-label">Time</div>
+            </div>
+            <div class="stat-col">
+                <div class="stat-mid" id="paceVal">—</div>
+                <div class="stat-sm-label">Avg Pace</div>
+            </div>
+        </div>
+
+        <div class="main-btn-wrap" id="mainBtnWrap">
+            <div class="hold-ring" id="holdRing"></div>
+            <button class="main-btn" id="mainBtn">⏸</button>
+        </div>
+        <div class="main-btn-hint" id="mainBtnHint">Tap to pause · Hold 2s to end</div>
+    </div>
+
+    <!-- COUNTDOWN -->
+    <div class="countdown-overlay" id="countdownOverlay">
+        <div class="countdown-num" id="countdownNum">3</div>
+        <div class="countdown-hint">Get ready...</div>
+    </div>
+
+    <!-- ACTIVITY OVERLAY -->
+    <div class="overlay" id="activityOverlay">
+        <div class="sheet">
+            <div class="sheet-title">📊 Your Activity</div>
+            <div class="sheet-sub">Today's running summary</div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-big" id="totalDistance">0</div>
+                    <div class="stat-mini">km</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-big" id="totalTime">0m</div>
+                    <div class="stat-mini">Time</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-big" id="totalCalories">0</div>
+                    <div class="stat-mini">kcal</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-big" id="avgPaceTotal">—</div>
+                    <div class="stat-mini">Avg Pace</div>
+                </div>
+            </div>
+
+            <div class="section-label" style="margin-top:20px; display:block;">All Runs</div>
+            <div class="runs-list" id="runsList"></div>
+        </div>
+    </div>
+
+    <!-- GUIDED RUNS OVERLAY -->
+    <div class="overlay" id="guidedRunsOverlay">
+        <div class="sheet">
+            <div class="sheet-title">🎯 Guided Runs</div>
+            <div class="sheet-sub">Choose your run type</div>
+            <div class="type-grid" id="typeGrid"></div>
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="overlay" id="summaryOverlay">
+        <div class="sheet">
+            <div class="sheet-title">✅ Run Complete!</div>
+            <div class="sheet-sub">Confirm distance before saving</div>
+
+            <div class="summary-row">
+                <span class="summary-label">Total Time</span>
+                <span class="summary-value" id="summaryTime">—</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Avg Pace</span>
+                <span class="summary-value" id="summaryPace">—</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Calories Burned</span>
+                <span class="summary-value" id="summaryCalories">—</span>
+            </div>
+
+            <div style="margin-top:16px;">
+                <label class="section-label" style="display:block;">Distance (km) * required</label>
+                <input type="number" step="0.01" min="0.01" class="input-field"
+                       id="summaryDistance" placeholder="e.g. 3.5" inputmode="decimal">
+            </div>
+
+            <div class="sheet-actions">
+                <button class="btn-secondary" id="discardBtn">Discard</button>
+                <button class="btn-primary" id="saveBtn">Save Run</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast">✅</div>
+
+<script>
+(function() {
+    // ─── Auth ───
+    function safeParse(key) {
+        try { return JSON.parse(localStorage.getItem(key) || sessionStorage.getItem(key) || 'null'); }
+        catch { return null; }
+    }
+    const currentUser = safeParse('aurafuel_currentUser');
+    if (!currentUser) { window.location.href = 'login.html'; return; }
+    const token = localStorage.getItem('aurafuel_token') || sessionStorage.getItem('aurafuel_token');
+    const today = new Date().toISOString().split('T')[0];
+    const weight = Number(currentUser.weight) || 70;
+
+    // ─── Run types with MET ───
+    const RUN_TYPES = [
+        { id:'easy_jog',     name:'Easy Jog',     emoji:'🐢', met: 7.0  },
+        { id:'long_run',     name:'Long Run',     emoji:'🛣️', met: 8.5  },
+        { id:'tempo_run',    name:'Tempo',        emoji:'⚡', met: 10.0 },
+        { id:'intervals',    name:'Intervals',    emoji:'🔥', met: 12.0 },
+        { id:'fartlek',      name:'Fartlek',      emoji:'🎲', met: 9.5  },
+        { id:'hill_repeats', name:'Hill Repeats', emoji:'⛰️', met: 11.0 },
+        { id:'sprint',       name:'Sprint',       emoji:'💨', met: 14.0 },
+        { id:'trail_run',    name:'Trail Run',    emoji:'🌲', met: 9.0  },
+        { id:'treadmill',    name:'Treadmill',    emoji:'🏠', met: 8.0  }
+    ];
+    const RUN_MAP = {};
+    RUN_TYPES.forEach(t => RUN_MAP[t.id] = t);
+
+    let selectedType = 'easy_jog';
+
+    // ─── DOM ───
+    const backBtn           = document.getElementById('backBtn');
+    const startBtn          = document.getElementById('startBtn');
+    const idleView          = document.getElementById('idleView');
+    const runView           = document.getElementById('runView');
+    const distVal           = document.getElementById('distVal');
+    const timeVal           = document.getElementById('timeVal');
+    const paceVal           = document.getElementById('paceVal');
+    const pausedBadge       = document.getElementById('pausedBadge');
+    const mainBtnWrap       = document.getElementById('mainBtnWrap');
+    const mainBtn           = document.getElementById('mainBtn');
+    const mainBtnHint       = document.getElementById('mainBtnHint');
+    const holdRing          = document.getElementById('holdRing');
+    const countdownOverlay  = document.getElementById('countdownOverlay');
+    const countdownNum      = document.getElementById('countdownNum');
+    const summaryOverlay    = document.getElementById('summaryOverlay');
+    const summaryTime       = document.getElementById('summaryTime');
+    const summaryPace       = document.getElementById('summaryPace');
+    const summaryCalories   = document.getElementById('summaryCalories');
+    const summaryDistance   = document.getElementById('summaryDistance');
+    const discardBtn        = document.getElementById('discardBtn');
+    const saveBtn           = document.getElementById('saveBtn');
+    const toast             = document.getElementById('toast');
+    const activityCard      = document.getElementById('activityCard');
+    const guidedRunsCard    = document.getElementById('guidedRunsCard');
+    const selectedPill      = document.getElementById('selectedPill');
+    const activitySub       = document.getElementById('activitySub');
+    const activityOverlay   = document.getElementById('activityOverlay');
+    const guidedRunsOverlay = document.getElementById('guidedRunsOverlay');
+    const typeGrid          = document.getElementById('typeGrid');
+    const runsList          = document.getElementById('runsList');
+    const totalDistance     = document.getElementById('totalDistance');
+    const totalTime         = document.getElementById('totalTime');
+    const totalCalories     = document.getElementById('totalCalories');
+    const avgPaceTotal      = document.getElementById('avgPaceTotal');
+
+    // ─── State ───
+    let state = 'idle';
+    let elapsedMs = 0;
+    let startTimestamp = 0;
+    let timerInterval = null;
+    let gpsWatchId = null;
+    let lastPos = null;
+    let gpsDistance = 0;
+    let wakeLock = null;
+    let runStartTime = null;
+    let runEndTime = null;
+
+    let isHolding = false;
+    let holdEnded = false;
+    let pressStart = 0;
+    let pressTimer = null;
+    let holdRaf = null;
+    const HOLD_MS = 2000;
+    const TAP_THRESHOLD = 400;
+
+    // ─── Toast ───
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+        toast.textContent = msg;
+        toast.className = 'toast';
+        if (type === 'warning') toast.classList.add('warning');
+        if (type === 'error')   toast.classList.add('error');
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // ─── Helpers ───
+    function fmtTime(ms) {
+        const t = Math.floor(ms / 1000);
+        const h = Math.floor(t / 3600);
+        const m = Math.floor((t % 3600) / 60);
+        const s = t % 60;
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function fmtShortTime(sec) {
+        if (sec < 60) return sec + 's';
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m + 'm' + (s > 0 ? ' ' + s + 's' : '');
+    }
+    function fmtPace(sec, km) {
+        if (!km || km < 0.01) return '—';
+        const minPerKm = (sec / 60) / km;
+        const m = Math.floor(minPerKm);
+        const s = Math.round((minPerKm - m) * 60);
+        if (m > 60) return '—';
+        return `${m}:${String(s).padStart(2,'0')}`;
+    }
+    function fmtRunPace(run) {
+        if (!run.distance || run.distance < 0.01) return '—';
+        const sec = run.duration || 0;
+        const minPerKm = (sec / 60) / run.distance;
+        const m = Math.floor(minPerKm);
+        const s = Math.round((minPerKm - m) * 60);
+        if (m > 60) return '—';
+        return `${m}:${String(s).padStart(2, '0')}`;
+    }
+    function fmtTimeRange(run) {
+        const opts = { hour: '2-digit', minute: '2-digit', hour12: true };
+        if (run.startTime && run.endTime) {
+            const s = new Date(run.startTime).toLocaleTimeString('en-IN', opts);
+            const e = new Date(run.endTime).toLocaleTimeString('en-IN', opts);
+            return `${s} - ${e}`;
+        }
+        if (run.createdAt) {
+            return new Date(run.createdAt).toLocaleTimeString('en-IN', opts);
+        }
+        return '—';
+    }
+    function formatDateLabel(iso) {
+        const d = new Date(iso + 'T00:00:00');
+        return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function calcCalories(durationSec) {
+        const met = RUN_MAP[selectedType]?.met || 8.0;
+        return Math.round(met * weight * (durationSec / 3600));
+    }
+    function haversine(lat1, lon1, lat2, lon2) {
+        const R = 6371, toRad = d => d * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat/2)**2 +
+                  Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+        return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    // ─── Render helpers ───
+    function renderSelectedPill() {
+        const t = RUN_MAP[selectedType];
+        selectedPill.textContent = `${t.emoji} ${t.name}`;
+    }
+
+    function renderTypeGrid() {
+        typeGrid.innerHTML = '';
+        RUN_TYPES.forEach(t => {
+            const chip = document.createElement('div');
+            chip.className = 'type-chip' + (t.id === selectedType ? ' active' : '');
+            chip.innerHTML = `<span class="emoji">${t.emoji}</span>${t.name}`;
+            chip.addEventListener('click', () => {
+                selectedType = t.id;
+                renderSelectedPill();
+                renderTypeGrid();
+                guidedRunsOverlay.classList.remove('show');
+                showToast(`${t.emoji} ${t.name} selected`);
+            });
+            typeGrid.appendChild(chip);
+        });
+    }
+
+    // ─── Activity overlay ───
+    async function openActivity() {
+        if (state !== 'idle') return;
+        activityOverlay.classList.add('show');
+        runsList.innerHTML = '<div class="empty-state">Loading...</div>';
+        await loadAllRuns();
+    }
+
+    async function loadAllRuns() {
+        try {
+            const res = await fetch('/api/runs', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const runs = data.runs || [];
+
+            const todayRuns = runs.filter(r => r.date === today);
+            renderTotals(todayRuns);
+            renderGroupedRuns(runs);
+            updateActivitySubtitle(todayRuns);
+        } catch (err) {
+            runsList.innerHTML = '<div class="empty-state">Could not load runs</div>';
+        }
+    }
+
+    function updateActivitySubtitle(todayRuns) {
+        const km = todayRuns.reduce((s, r) => s + (r.distance || 0), 0);
+        activitySub.textContent = todayRuns.length
+            ? `${todayRuns.length} run${todayRuns.length > 1 ? 's' : ''} · ${km.toFixed(1)} km`
+            : 'View your runs';
+    }
+
+    function renderTotals(runs) {
+        const totalKm  = runs.reduce((s, r) => s + (r.distance || 0), 0);
+        const totalSec = runs.reduce((s, r) => s + (r.duration || 0), 0);
+        const totalCal = runs.reduce((s, r) => s + (r.calories || 0), 0);
+
+        totalDistance.textContent = totalKm.toFixed(2);
+        totalTime.textContent = fmtShortTime(totalSec);
+        totalCalories.textContent = totalCal;
+
+        // Overall average pace
+        if (totalKm >= 0.01 && totalSec > 0) {
+            const minPerKm = (totalSec / 60) / totalKm;
+            const m = Math.floor(minPerKm);
+            const s = Math.round((minPerKm - m) * 60);
+            avgPaceTotal.textContent = `${m}:${String(s).padStart(2, '0')}`;
+        } else {
+            avgPaceTotal.textContent = '—';
+        }
+    }
+
+    function renderGroupedRuns(runs) {
+        if (!runs.length) {
+            runsList.innerHTML = '<div class="empty-state">No runs yet 🏃</div>';
+            return;
+        }
+        const groups = {};
+        runs.forEach(run => {
+            if (!groups[run.date]) groups[run.date] = [];
+            groups[run.date].push(run);
+        });
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        const yestStr  = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+        runsList.innerHTML = '';
+        Object.keys(groups).sort().reverse().forEach(date => {
+            let label;
+            if (date === todayStr)      label = 'Today';
+            else if (date === yestStr)  label = 'Yesterday';
+            else                        label = formatDateLabel(date);
+
+            const header = document.createElement('div');
+            header.className = 'date-header';
+            header.textContent = label;
+            runsList.appendChild(header);
+
+            groups[date].forEach(run => {
+                runsList.appendChild(createRunCard(run));
+            });
+        });
+    }
+
+    function createRunCard(run) {
+        const t = RUN_MAP[run.runType] || { emoji: '🏃', name: run.runType };
+        const card = document.createElement('div');
+        card.className = 'run-card';
+
+        const timeRange = fmtTimeRange(run);
+        const pace      = fmtRunPace(run);
+
+        card.innerHTML = `
+            <div class="run-emoji">${t.emoji}</div>
+            <div class="run-info">
+                <div class="run-name">${t.name}</div>
+                <div class="run-time">🕐 ${timeRange}</div>
+                <div class="run-meta">${fmtTime((run.duration||0)*1000)} · ${run.distance} km · ${pace} /km · ${run.calories} kcal</div>
+            </div>
+            <button class="run-delete" data-id="${run._id}">🗑️</button>
+        `;
+        card.querySelector('.run-delete').addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteRun(run._id);
+        });
+        return card;
+    }
+
+    async function deleteRun(id) {
+        if (!confirm('Delete this run?')) return;
+        try {
+            const res = await fetch(`/api/runs/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!res.ok) throw new Error('Delete failed');
+            showToast('🗑️ Deleted');
+            await loadAllRuns();
+        } catch (err) {
+            showToast('❌ Delete failed', 'error');
+        }
+    }
+
+    // ─── Guided runs overlay ───
+    function openGuidedRuns() {
+        if (state !== 'idle') return;
+        renderTypeGrid();
+        guidedRunsOverlay.classList.add('show');
+    }
+
+    // ─── GPS ───
+    function startGPS() {
+        if (!('geolocation' in navigator)) return;
+        gpsWatchId = navigator.geolocation.watchPosition(
+            pos => {
+                const { latitude, longitude, accuracy } = pos.coords;
+                if (accuracy > 50) return;
+                if (lastPos && state === 'running') {
+                    const d = haversine(lastPos.lat, lastPos.lon, latitude, longitude);
+                    if (d > 0.002 && d < 0.2) gpsDistance += d;
+                }
+                lastPos = { lat: latitude, lon: longitude };
+                updateLiveStats();
+            },
+            err => console.warn('GPS:', err),
+            { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
+        );
+    }
+    function stopGPS() {
+        if (gpsWatchId !== null) {
+            navigator.geolocation.clearWatch(gpsWatchId);
+            gpsWatchId = null;
+        }
+        lastPos = null;
+    }
+
+    // ─── Wake Lock ───
+    async function requestWakeLock() {
+        try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); }
+        catch(e) {}
+    }
+    function releaseWakeLock() {
+        if (wakeLock) { try { wakeLock.release(); } catch(e){} wakeLock = null; }
+    }
+
+    // ─── Permission ───
+    function requestPermissions() {
+        return new Promise(resolve => {
+            if (!('geolocation' in navigator)) {
+                showToast('❌ GPS not supported', 'error'); resolve(false); return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                () => resolve(true),
+                (err) => {
+                    console.warn('Permission:', err);
+                    showToast('⚠️ GPS denied. Distance manual input hogi.', 'warning');
+                    resolve(false);
+                },
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+            );
+        });
+    }
+
+    // ─── Countdown ───
+    function runCountdown() {
+        return new Promise(resolve => {
+            let n = 3;
+            countdownOverlay.classList.add('show');
+            showCountNum(n);
+            const iv = setInterval(() => {
+                n--;
+                if (n <= 0) {
+                    clearInterval(iv);
+                    countdownOverlay.classList.remove('show');
+                    resolve();
+                } else {
+                    showCountNum(n);
+                }
+            }, 1000);
+        });
+    }
+    function showCountNum(n) {
+        countdownNum.textContent = n;
+        countdownNum.style.animation = 'none';
+        void countdownNum.offsetWidth;
+        countdownNum.style.animation = 'pop 0.6s ease-out';
+    }
+
+    // ─── Live stats ───
+    function updateLiveStats() {
+        const sec = elapsedMs / 1000;
+        distVal.textContent = gpsDistance.toFixed(2);
+        paceVal.textContent = fmtPace(sec, gpsDistance);
+    }
+    function tick() {
+        elapsedMs = Date.now() - startTimestamp;
+        timeVal.textContent = fmtTime(elapsedMs);
+        updateLiveStats();
+    }
+
+    // ─── Start flow ───
+    async function handleStartClick() {
+        if (state !== 'idle') return;
+        state = 'requesting';
+        startBtn.style.opacity = '0.6';
+        showToast('📍 Requesting GPS permission...');
+
+        const gpsOk = await requestPermissions();
+
+        state = 'countdown';
+        startBtn.style.opacity = '1';
+        await runCountdown();
+
+        beginRun(gpsOk);
+    }
+
+    function beginRun(gpsEnabled) {
+        state = 'running';
+        elapsedMs = 0;
+        gpsDistance = 0;
+        startTimestamp = Date.now();
+        runStartTime = Date.now();
+        runEndTime = null;
+
+        idleView.classList.remove('active');
+        runView.classList.add('active');
+
+        distVal.textContent = '0.00';
+        timeVal.textContent = '00:00:00';
+        paceVal.textContent = '—';
+        pausedBadge.style.display = 'none';
+        mainBtn.textContent = '⏸';
+        mainBtn.classList.remove('paused');
+        mainBtnHint.textContent = 'Tap to pause · Hold 2s to end';
+
+        if (gpsEnabled) startGPS();
+        timerInterval = setInterval(tick, 250);
+        requestWakeLock();
+        showToast('🏃 Run started!');
+    }
+
+    // ─── Pause / Resume ───
+    function togglePause() {
+        if (state === 'running') {
+            state = 'paused';
+            clearInterval(timerInterval);
+            timerInterval = null;
+            pausedBadge.style.display = 'inline-block';
+            mainBtn.textContent = '▶';
+            mainBtn.classList.add('paused');
+            mainBtnHint.textContent = 'Tap to resume · Hold 2s to end';
+            showToast('⏸ Paused');
+        } else if (state === 'paused') {
+            state = 'running';
+            startTimestamp = Date.now() - elapsedMs;
+            timerInterval = setInterval(tick, 250);
+            pausedBadge.style.display = 'none';
+            mainBtn.textContent = '⏸';
+            mainBtn.classList.remove('paused');
+            mainBtnHint.textContent = 'Tap to pause · Hold 2s to end';
+            showToast('▶ Resumed');
+        }
+    }
+
+    // ─── Hold-to-end ───
+    function holdStart(e) {
+        if (state !== 'running' && state !== 'paused') return;
+        e.preventDefault();
+        isHolding = true;
+        holdEnded = false;
+        pressStart = Date.now();
+        mainBtnWrap.classList.add('holding');
+        mainBtnHint.textContent = 'Keep holding...';
+        animateHold(pressStart);
+
+        pressTimer = setTimeout(() => {
+            if (isHolding) {
+                holdEnded = true;
+                isHolding = false;
+                cancelHoldVisuals();
+                endRun();
+            }
+        }, HOLD_MS);
+    }
+
+    function holdEnd(e) {
+        if (!isHolding) return;
+        const duration = Date.now() - pressStart;
+        isHolding = false;
+        clearTimeout(pressTimer);
+        cancelHoldVisuals();
+        if (!holdEnded && duration < TAP_THRESHOLD) togglePause();
+    }
+
+    function holdCancel() {
+        if (!isHolding) return;
+        isHolding = false;
+        clearTimeout(pressTimer);
+        cancelHoldVisuals();
+    }
+
+    function cancelHoldVisuals() {
+        mainBtnWrap.classList.remove('holding');
+        holdRing.style.background = 'transparent';
+        if (holdRaf) { cancelAnimationFrame(holdRaf); holdRaf = null; }
+        if (state === 'running')      mainBtnHint.textContent = 'Tap to pause · Hold 2s to end';
+        else if (state === 'paused')  mainBtnHint.textContent = 'Tap to resume · Hold 2s to end';
+    }
+
+    function animateHold(start) {
+        const elapsed = Date.now() - start;
+        const p = Math.min(elapsed / HOLD_MS, 1);
+        const deg = p * 360;
+        holdRing.style.background = `conic-gradient(var(--error) ${deg}deg, transparent ${deg}deg)`;
+        if (p < 1 && isHolding) {
+            holdRaf = requestAnimationFrame(() => animateHold(start));
+        }
+    }
+
+    // ─── End ───
+    function endRun() {
+        if (state !== 'running' && state !== 'paused') return;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        stopGPS();
+        releaseWakeLock();
+
+        state = 'summary';
+        runEndTime = Date.now();
+        const sec = Math.round(elapsedMs / 1000);
+
+        summaryTime.textContent = fmtTime(elapsedMs);
+        const paceStr = fmtPace(sec, gpsDistance);
+        summaryPace.textContent = paceStr === '—' ? '—' : paceStr + ' /km';
+        summaryCalories.textContent = calcCalories(sec) + ' kcal';
+        summaryDistance.value = gpsDistance > 0.01 ? gpsDistance.toFixed(2) : '';
+
+        summaryOverlay.classList.add('show');
+        showToast('🏁 Run ended');
+    }
+
+    // ─── Discard ───
+    function handleDiscard() {
+        summaryOverlay.classList.remove('show');
+        resetToIdle();
+        showToast('🗑️ Run discarded', 'warning');
+    }
+
+    function resetToIdle() {
+        state = 'idle';
+        elapsedMs = 0;
+        gpsDistance = 0;
+        runStartTime = null;
+        runEndTime = null;
+        runView.classList.remove('active');
+        idleView.classList.add('active');
+        pausedBadge.style.display = 'none';
+        mainBtn.textContent = '⏸';
+        mainBtn.classList.remove('paused');
+        mainBtnHint.textContent = 'Tap to pause · Hold 2s to end';
+    }
+
+    // ─── Save ───
+    async function handleSave() {
+        const km = parseFloat(summaryDistance.value);
+        if (!km || km <= 0 || isNaN(km)) {
+            showToast('❌ Distance required (min 0.01 km)', 'error');
+            summaryDistance.focus();
+            return;
+        }
+        const sec = Math.round(elapsedMs / 1000);
+        const calories = calcCalories(sec);
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+
+        try {
+            const res = await fetch('/api/runs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({
+                    date: today,
+                    runType: selectedType,
+                    duration: sec,
+                    distance: Number(km.toFixed(2)),
+                    calories,
+                    weight,
+                    startTime: runStartTime ? new Date(runStartTime).toISOString() : null,
+                    endTime:   runEndTime   ? new Date(runEndTime).toISOString()   : null
+                })
+            });
+            if (!res.ok) throw new Error('Save failed');
+
+            summaryOverlay.classList.remove('show');
+            resetToIdle();
+            showToast('✅ Run saved!');
+            await loadAllRuns();
+        } catch (err) {
+            console.error(err);
+            showToast('❌ Save failed, try again', 'error');
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save Run';
+        }
+    }
+
+    // ─── Wire events ───
+    backBtn.addEventListener('click', () => {
+        if (state === 'running' || state === 'paused') {
+            if (!confirm('Run in progress. Leave anyway?')) return;
+            clearInterval(timerInterval);
+            stopGPS();
+            releaseWakeLock();
+        }
+        window.location.href = 'dashboard.html';
+    });
+
+    activityCard.addEventListener('click', openActivity);
+    guidedRunsCard.addEventListener('click', openGuidedRuns);
+
+    activityOverlay.addEventListener('click', (e) => {
+        if (e.target === activityOverlay) activityOverlay.classList.remove('show');
+    });
+    guidedRunsOverlay.addEventListener('click', (e) => {
+        if (e.target === guidedRunsOverlay) guidedRunsOverlay.classList.remove('show');
+    });
+
+    startBtn.addEventListener('click', handleStartClick);
+    mainBtn.addEventListener('pointerdown', holdStart);
+    mainBtn.addEventListener('pointerup', holdEnd);
+    mainBtn.addEventListener('pointercancel', holdCancel);
+    mainBtn.addEventListener('pointerleave', holdCancel);
+    mainBtn.addEventListener('contextmenu', e => e.preventDefault());
+
+    discardBtn.addEventListener('click', handleDiscard);
+    saveBtn.addEventListener('click', handleSave);
+
+    window.addEventListener('beforeunload', (e) => {
+        if (state === 'running' || state === 'paused' || state === 'countdown') {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    // ─── Init ───
+    renderSelectedPill();
+    loadAllRuns();
+})();
+</script>
+</body>
+</html>

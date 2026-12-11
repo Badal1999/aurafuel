@@ -39,8 +39,9 @@ app.use('/api/meals', mealRoutes);
 app.use('/api/food-items', foodItemRoutes);
 app.use('/api/water', waterRoutes);
 app.use('/api/weight', weightRoutes);
-app.use('/api/exercise', exerciseRoutes);   // ✅ yahan
+app.use('/api/exercise', exerciseRoutes);   
 app.use('/api/tracker', require('./routes/tracker'));
+app.use('/api/runs', require('./routes/runs'));
 
 // ─── Default Route → index.html ───
 app.get('/', (req, res) => {

@@ -179,16 +179,26 @@
             position: relative; width: 128px; height: 128px;
             display: flex; align-items: center; justify-content: center;
             user-select: none;
+            -webkit-user-select: none;       
+            -webkit-touch-callout: none;     
+            touch-action: none; 
         }
         .hold-ring {
             position: absolute; inset: 0; border-radius: 50%;
             background: transparent;
             -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
             mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+             pointer-events: none;           
+            -webkit-touch-callout: none;
+            user-select: none;
+            -webkit-user-select: none;
         }
         .main-btn {
             width: 96px; height: 96px; border-radius: 50%; border: none;
             color: #fff; font-size: 32px; cursor: pointer; user-select: none;
+            -webkit-user-select: none;       
+            -webkit-touch-callout: none;     
+            touch-action: none;   
             display: flex; align-items: center; justify-content: center;
             background: var(--error);
             box-shadow: 0 10px 30px rgba(239,68,68,0.35);
@@ -205,6 +215,9 @@
             margin-top: 14px; font-size: 11px; font-weight: 700;
             color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 1.2px;
             text-align: center;
+             user-select: none;               
+            -webkit-user-select: none;       
+            -webkit-touch-callout: none;   
         }
 
         /* ─── COUNTDOWN ─── */
@@ -574,8 +587,91 @@
     let pressStart = 0;
     let pressTimer = null;
     let holdRaf = null;
-    const HOLD_MS = 2000;
+    const HOLD_MS = 1000;
     const TAP_THRESHOLD = 400;
+
+    // ─── Audio (Web Audio API — no files needed) ───
+    let audioCtx = null;
+    let lastMilestoneKm = 0;
+
+    function initAudio() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) { console.warn('Audio init failed:', e); }
+    }
+
+    function beep(freq, duration, delay = 0, type = 'sine', vol = 0.3) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const t = audioCtx.currentTime + delay;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        osc.start(t);
+        osc.stop(t + duration + 0.05);
+    }
+
+    function playCountdownBeep(n) {
+        initAudio();
+        if (n === 1) {
+            beep(900, 0.18, 0, 'sine', 0.35);
+        } else {
+            beep(700, 0.14, 0, 'sine', 0.3);
+        }
+    }
+
+    function playGoSound() {
+        initAudio();
+        beep(880, 0.12, 0,    'sine', 0.35);
+        beep(1100, 0.12, 0.13, 'sine', 0.35);
+        beep(1320, 0.25, 0.26, 'sine', 0.4);
+    }
+
+    function playPauseSound() {
+        initAudio();
+        beep(700, 0.12, 0);
+        beep(500, 0.18, 0.12);
+    }
+
+    function playResumeSound() {
+        initAudio();
+        beep(500, 0.12, 0);
+        beep(700, 0.12, 0.12);
+        beep(900, 0.18, 0.24);
+    }
+
+    function playKmSound(km) {
+        initAudio();
+        beep(880, 0.12, 0, 'square');
+        beep(1100, 0.12, 0.15, 'square');
+        beep(1320, 0.22, 0.30, 'square');
+        if ('speechSynthesis' in window) {
+            try {
+                const u = new SpeechSynthesisUtterance(`${km} kilometer${km > 1 ? 's' : ''} complete`);
+                u.rate = 1.05; u.pitch = 1.1; u.volume = 0.95;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+    }
+
+    function checkKmMilestone() {
+        const currentKm = Math.floor(gpsDistance);
+        if (currentKm > lastMilestoneKm) {
+            const start = lastMilestoneKm + 1;
+            const count = currentKm - lastMilestoneKm;
+            for (let i = 0; i < count; i++) {
+                const km = start + i;
+                setTimeout(() => playKmSound(km), i * 2400);
+            }
+            lastMilestoneKm = currentKm;
+        }
+    }
 
     // ─── Toast ───
     let toastTimer = null;
@@ -712,7 +808,6 @@
         totalTime.textContent = fmtShortTime(totalSec);
         totalCalories.textContent = totalCal;
 
-        // Overall average pace
         if (totalKm >= 0.01 && totalSec > 0) {
             const minPerKm = (totalSec / 60) / totalKm;
             const m = Math.floor(minPerKm);
@@ -810,7 +905,10 @@
                 if (accuracy > 50) return;
                 if (lastPos && state === 'running') {
                     const d = haversine(lastPos.lat, lastPos.lon, latitude, longitude);
-                    if (d > 0.002 && d < 0.2) gpsDistance += d;
+                    if (d > 0.002 && d < 0.2) {
+                        gpsDistance += d;
+                        checkKmMilestone();
+                    }
                 }
                 lastPos = { lat: latitude, lon: longitude };
                 updateLiveStats();
@@ -846,7 +944,7 @@
                 () => resolve(true),
                 (err) => {
                     console.warn('Permission:', err);
-                    showToast('⚠️ GPS denied. Distance manual input hogi.', 'warning');
+                    showToast('⚠️ GPS denied.', 'warning');
                     resolve(false);
                 },
                 { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
@@ -854,20 +952,24 @@
         });
     }
 
-    // ─── Countdown ───
+    // ─── Countdown (with sounds) ───
     function runCountdown() {
         return new Promise(resolve => {
             let n = 3;
             countdownOverlay.classList.add('show');
             showCountNum(n);
+            playCountdownBeep(n);
+
             const iv = setInterval(() => {
                 n--;
                 if (n <= 0) {
                     clearInterval(iv);
                     countdownOverlay.classList.remove('show');
+                    playGoSound();
                     resolve();
                 } else {
                     showCountNum(n);
+                    playCountdownBeep(n);
                 }
             }, 1000);
         });
@@ -894,6 +996,7 @@
     // ─── Start flow ───
     async function handleStartClick() {
         if (state !== 'idle') return;
+        initAudio();
         state = 'requesting';
         startBtn.style.opacity = '0.6';
         showToast('📍 Requesting GPS permission...');
@@ -914,6 +1017,7 @@
         startTimestamp = Date.now();
         runStartTime = Date.now();
         runEndTime = null;
+        lastMilestoneKm = 0;
 
         idleView.classList.remove('active');
         runView.classList.add('active');
@@ -932,7 +1036,7 @@
         showToast('🏃 Run started!');
     }
 
-    // ─── Pause / Resume ───
+    // ─── Pause / Resume (with sounds) ───
     function togglePause() {
         if (state === 'running') {
             state = 'paused';
@@ -942,6 +1046,7 @@
             mainBtn.textContent = '▶';
             mainBtn.classList.add('paused');
             mainBtnHint.textContent = 'Tap to resume · Hold 2s to end';
+            playPauseSound();
             showToast('⏸ Paused');
         } else if (state === 'paused') {
             state = 'running';
@@ -951,6 +1056,7 @@
             mainBtn.textContent = '⏸';
             mainBtn.classList.remove('paused');
             mainBtnHint.textContent = 'Tap to pause · Hold 2s to end';
+            playResumeSound();
             showToast('▶ Resumed');
         }
     }
@@ -959,6 +1065,7 @@
     function holdStart(e) {
         if (state !== 'running' && state !== 'paused') return;
         e.preventDefault();
+        e.stopPropagation(); 
         isHolding = true;
         holdEnded = false;
         pressStart = Date.now();
@@ -1045,6 +1152,7 @@
         gpsDistance = 0;
         runStartTime = null;
         runEndTime = null;
+        lastMilestoneKm = 0;
         runView.classList.remove('active');
         idleView.classList.add('active');
         pausedBadge.style.display = 'none';
@@ -1124,6 +1232,8 @@
     mainBtn.addEventListener('pointercancel', holdCancel);
     mainBtn.addEventListener('pointerleave', holdCancel);
     mainBtn.addEventListener('contextmenu', e => e.preventDefault());
+    mainBtn.addEventListener('selectstart', e => e.preventDefault());
+    mainBtn.addEventListener('dragstart', e => e.preventDefault());
 
     discardBtn.addEventListener('click', handleDiscard);
     saveBtn.addEventListener('click', handleSave);

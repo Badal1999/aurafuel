@@ -593,6 +593,15 @@
     // ─── Audio (Web Audio API — no files needed) ───
     let audioCtx = null;
     let lastMilestoneKm = 0;
+        // ─── Route + Elevation tracking ───
+    let routeData = [];
+    let lastRoutePush = 0;
+    let elevationGain = 0;
+    let elevationLoss = 0;
+    let maxAlt = null;
+    let minAlt = null;
+    let lastAltPos = null;
+    const ROUTE_INTERVAL_MS = 10000;   // 10 sec
 
     function initAudio() {
         try {
@@ -867,6 +876,12 @@
             </div>
             <button class="run-delete" data-id="${run._id}">🗑️</button>
         `;
+                // 🆕 Card click → detail page
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('.run-delete')) return;
+            window.location.href = `run-detail.html?id=${run._id}`;
+        });
         card.querySelector('.run-delete').addEventListener('click', (e) => {
             e.stopPropagation();
             deleteRun(run._id);
@@ -897,12 +912,14 @@
     }
 
     // ─── GPS ───
-    function startGPS() {
+       function startGPS() {
         if (!('geolocation' in navigator)) return;
         gpsWatchId = navigator.geolocation.watchPosition(
             pos => {
-                const { latitude, longitude, accuracy } = pos.coords;
+                const { latitude, longitude, accuracy, altitude } = pos.coords;
                 if (accuracy > 50) return;
+
+                // Distance accumulate
                 if (lastPos && state === 'running') {
                     const d = haversine(lastPos.lat, lastPos.lon, latitude, longitude);
                     if (d > 0.002 && d < 0.2) {
@@ -910,6 +927,39 @@
                         checkKmMilestone();
                     }
                 }
+
+                // 🆕 Elevation tracking (filtered)
+                if (altitude != null && !isNaN(altitude)) {
+                    if (maxAlt === null || altitude > maxAlt) maxAlt = altitude;
+                    if (minAlt === null || altitude < minAlt) minAlt = altitude;
+
+                    if (lastAltPos && gpsDistance >= 0.01) {
+                        const distSinceLast = gpsDistance - lastAltPos.dist;
+                        if (distSinceLast > 0.005) {                  // 5m+ moved
+                            const change = altitude - lastAltPos.alt;
+                            if (Math.abs(change) > 3) {               // 3m threshold
+                                if (change > 0) elevationGain += change;
+                                else            elevationLoss += Math.abs(change);
+                                lastAltPos = { alt: altitude, dist: gpsDistance };
+                            }
+                        }
+                    } else {
+                        lastAltPos = { alt: altitude, dist: gpsDistance };
+                    }
+                }
+
+                // 🆕 Route data push (every 10 sec, or first point)
+                const now = Date.now();
+                if (state === 'running' && (routeData.length === 0 || now - lastRoutePush >= ROUTE_INTERVAL_MS)) {
+                    routeData.push({
+                        lat: latitude,
+                        lon: longitude,
+                        alt: altitude || 0,
+                        t: Math.round((now - startTimestamp) / 1000)
+                    });
+                    lastRoutePush = now;
+                }
+
                 lastPos = { lat: latitude, lon: longitude };
                 updateLiveStats();
             },
@@ -1018,6 +1068,13 @@
         runStartTime = Date.now();
         runEndTime = null;
         lastMilestoneKm = 0;
+        routeData = [];
+        lastRoutePush = 0;
+        elevationGain = 0;
+        elevationLoss = 0;
+        maxAlt = null;
+        minAlt = null;
+        lastAltPos = null;
 
         idleView.classList.remove('active');
         runView.classList.add('active');
@@ -1135,6 +1192,15 @@
         summaryCalories.textContent = calcCalories(sec) + ' kcal';
         summaryDistance.value = gpsDistance > 0.01 ? gpsDistance.toFixed(2) : '';
 
+               // 🆕 Push last GPS point before ending
+        if (lastPos) {
+            routeData.push({
+                lat: lastPos.lat,
+                lon: lastPos.lon,
+                alt: lastAltPos ? lastAltPos.alt : 0,
+                t: Math.round(elapsedMs / 1000)
+            });
+        }
         summaryOverlay.classList.add('show');
         showToast('🏁 Run ended');
     }
@@ -1153,6 +1219,13 @@
         runStartTime = null;
         runEndTime = null;
         lastMilestoneKm = 0;
+        routeData = [];
+        lastRoutePush = 0;
+        elevationGain = 0;
+        elevationLoss = 0;
+        maxAlt = null;
+        minAlt = null;
+        lastAltPos = null;
         runView.classList.remove('active');
         idleView.classList.add('active');
         pausedBadge.style.display = 'none';
@@ -1187,7 +1260,13 @@
                     calories,
                     weight,
                     startTime: runStartTime ? new Date(runStartTime).toISOString() : null,
-                    endTime:   runEndTime   ? new Date(runEndTime).toISOString()   : null
+                    endTime:   runEndTime   ? new Date(runEndTime).toISOString()   : null,
+                    route: routeData,
+                    elevationGain: Math.round(elevationGain * 10) / 10,
+                    elevationLoss: Math.round(elevationLoss * 10) / 10,
+                    netElevation:  Math.round((elevationGain - elevationLoss) * 10) / 10,
+                    maxElevation:  maxAlt ? Math.round(maxAlt * 10) / 10 : null,
+                    minElevation:  minAlt ? Math.round(minAlt * 10) / 10 : null
                 })
             });
             if (!res.ok) throw new Error('Save failed');

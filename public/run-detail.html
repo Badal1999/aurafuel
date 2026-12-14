@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>⚡ auraFuel · Run Details</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #fafafa;
+            --border: #e5e5e5;
+            --text-primary: #1a1a1a;
+            --text-secondary: #8c8c8c;
+            --text-tertiary: #b0b0b0;
+            --accent: #f97316;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --shadow-lg: 0 12px 28px rgba(0,0,0,0.12);
+            --radius-md: 16px;
+            --radius-full: 999px;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f5f5f5; color: var(--text-primary);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 16px;
+        }
+        .app-shell {
+            width: 100%; max-width: 420px; height: 720px; max-height: calc(100dvh - 32px);
+            background: var(--bg); border-radius: 24px; overflow: hidden;
+            box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+            display: flex; flex-direction: column; position: relative;
+        }
+
+        /* Header */
+        .header {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px 20px 12px 20px; border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .back-btn {
+            width: 38px; height: 38px; border-radius: 50%; background: var(--surface);
+            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 18px;
+        }
+        .header-title { font-size: 17px; font-weight: 700; }
+
+        /* Main */
+        .main-content { flex: 1; overflow-y: auto; padding: 16px 20px 24px 20px; }
+
+        .loading {
+            text-align: center; color: var(--text-tertiary);
+            font-size: 14px; padding: 60px 20px;
+        }
+
+        /* Run title section */
+        .run-header {
+            margin-bottom: 16px;
+        }
+        .run-title-row {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 6px;
+        }
+        .run-emoji-big {
+            font-size: 32px; width: 52px; height: 52px;
+            background: #fff7ed; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid rgba(249,115,22,0.15);
+        }
+        .run-title {
+            font-size: 20px; font-weight: 800; letter-spacing: -0.3px;
+        }
+        .run-datetime {
+            font-size: 12px; color: var(--text-secondary);
+            font-weight: 600; margin-top: 2px;
+        }
+
+        /* Map */
+        .map-wrap {
+            width: 100%; height: 240px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+        #routeMap {
+            width: 100%; height: 100%;
+        }
+        .map-placeholder {
+            width: 100%; height: 200px;
+            background: linear-gradient(135deg, #f5f5f5, #fafafa);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 6px;
+        }
+        .map-placeholder-text {
+            font-size: 13px; font-weight: 700; color: var(--text-secondary);
+        }
+        .map-placeholder-sub {
+            font-size: 11px; color: var(--text-tertiary);
+        }
+
+        /* Custom map markers */
+        .map-marker {
+            width: 16px; height: 16px; border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .map-marker.start { background: #10b981; }
+        .map-marker.end   { background: #ef4444; }
+
+        /* Section */
+        .section {
+            margin-bottom: 20px;
+        }
+        .section-label {
+            font-size: 11px; font-weight: 800; color: var(--text-secondary);
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        /* Stats grid 2x2 */
+        .stats-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        }
+        .stat-box {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-md); padding: 14px 12px;
+        }
+        .stat-big {
+            font-size: 20px; font-weight: 800; color: var(--text-primary);
+            font-variant-numeric: tabular-nums; line-height: 1.2;
+        }
+        .stat-big .unit {
+            font-size: 12px; font-weight: 600; color: var(--text-secondary);
+            margin-left: 2px;
+        }
+        .stat-mini {
+            font-size: 10px; color: var(--text-secondary);
+            font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.6px; margin-top: 4px;
+        }
+
+        /* Elevation 4 boxes */
+        .elev-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+        }
+        .elev-box {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 10px 6px; text-align: center;
+        }
+        .elev-value {
+            font-size: 14px; font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+        .elev-value.gain { color: #10b981; }
+        .elev-value.loss { color: #ef4444; }
+        .elev-value.net  { color: var(--text-primary); }
+        .elev-label {
+            font-size: 9px; color: var(--text-secondary);
+            font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.4px; margin-top: 3px;
+        }
+        .elev-empty {
+            text-align: center; font-size: 12px; color: var(--text-tertiary);
+            padding: 16px; background: var(--surface);
+            border: 1px dashed var(--border); border-radius: 12px;
+        }
+
+        /* Chart placeholder */
+        .chart-box {
+            width: 100%; height: 160px;
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; gap: 6px;
+        }
+
+        /* Delete button */
+        .btn-delete {
+            width: 100%; padding: 14px;
+            background: #fff1f2; color: var(--error);
+            border: 1px solid #fecaca; border-radius: var(--radius-md);
+            font-size: 14px; font-weight: 800;
+            cursor: pointer; margin-top: 12px;
+        }
+        .btn-delete:active { opacity: 0.7; }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--success); color: #fff; padding: 10px 22px;
+            border-radius: var(--radius-full); font-size: 13px; font-weight: 600;
+            z-index: 9999; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s; max-width: 90%; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+        .toast.error { background: var(--error); }
+
+        /* Leaflet overrides */
+        .leaflet-container {
+            font-family: inherit;
+            background: #f5f5f5;
+        }
+        .leaflet-control-attribution {
+            font-size: 9px !important;
+            background: rgba(255,255,255,0.85) !important;
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header class="header">
+        <div class="back-btn" id="backBtn">←</div>
+        <div class="header-title">Run Details</div>
+    </header>
+
+    <div class="main-content" id="mainContent">
+        <div class="loading">Loading run...</div>
+    </div>
+</div>
+
+<div class="toast" id="toast">✅</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function() {
+    function safeParse(key) {
+        try { return JSON.parse(localStorage.getItem(key) || sessionStorage.getItem(key) || 'null'); }
+        catch { return null; }
+    }
+    const currentUser = safeParse('aurafuel_currentUser');
+    if (!currentUser) { window.location.href = 'login.html'; return; }
+    const token = localStorage.getItem('aurafuel_token') || sessionStorage.getItem('aurafuel_token');
+
+    const params = new URLSearchParams(window.location.search);
+    const runId = params.get('id');
+    if (!runId) { window.location.href = 'run.html'; return; }
+
+    const backBtn     = document.getElementById('backBtn');
+    const mainContent = document.getElementById('mainContent');
+    const toast       = document.getElementById('toast');
+
+    const RUN_MAP = {
+        easy_jog:     { name: 'Easy Jog',     emoji: '🐢' },
+        long_run:     { name: 'Long Run',     emoji: '🛣️' },
+        tempo_run:    { name: 'Tempo',        emoji: '⚡' },
+        intervals:    { name: 'Intervals',    emoji: '🔥' },
+        fartlek:      { name: 'Fartlek',      emoji: '🎲' },
+        hill_repeats: { name: 'Hill Repeats', emoji: '⛰️' },
+        sprint:       { name: 'Sprint',       emoji: '💨' },
+        trail_run:    { name: 'Trail Run',    emoji: '🌲' },
+        treadmill:    { name: 'Treadmill',    emoji: '🏠' }
+    };
+
+    let leafletMap = null;
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+        toast.textContent = msg;
+        toast.className = 'toast';
+        if (type === 'error') toast.classList.add('error');
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function fmtTime(ms) {
+        const t = Math.floor(ms / 1000);
+        const h = Math.floor(t / 3600);
+        const m = Math.floor((t % 3600) / 60);
+        const s = t % 60;
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function fmtPace(sec, km) {
+        if (!km || km < 0.01) return '—';
+        const minPerKm = (sec / 60) / km;
+        const m = Math.floor(minPerKm);
+        const s = Math.round((minPerKm - m) * 60);
+        if (m > 60) return '—';
+        return `${m}:${String(s).padStart(2,'0')}`;
+    }
+    function fmtTimeRange(run) {
+        const opts = { hour: '2-digit', minute: '2-digit', hour12: true };
+        if (run.startTime && run.endTime) {
+            const s = new Date(run.startTime).toLocaleTimeString('en-IN', opts);
+            const e = new Date(run.endTime).toLocaleTimeString('en-IN', opts);
+            return `${s} – ${e}`;
+        }
+        return run.createdAt ? new Date(run.createdAt).toLocaleTimeString('en-IN', opts) : '';
+    }
+    function fmtDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso + 'T00:00:00');
+        return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    async function loadRun() {
+        try {
+            const res = await fetch(`/api/runs/${runId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!res.ok) throw new Error('Not found');
+            const data = await res.json();
+            render(data.run);
+        } catch (err) {
+            console.error(err);
+            mainContent.innerHTML = '<div class="loading">Run not found ❌</div>';
+            showToast('Failed to load run', 'error');
+        }
+    }
+
+    function render(run) {
+        const t = RUN_MAP[run.runType] || { name: run.runType, emoji: '🏃' };
+        const sec = run.duration || 0;
+        const km = run.distance || 0;
+        const pace = fmtPace(sec, km);
+        const hasRoute = Array.isArray(run.route) && run.route.length >= 2;
+        const hasElev = (run.elevationGain > 0 || run.elevationLoss > 0);
+
+        mainContent.innerHTML = `
+            <!-- Run header -->
+            <div class="run-header">
+                <div class="run-title-row">
+                    <div class="run-emoji-big">${t.emoji}</div>
+                    <div>
+                        <div class="run-title">${t.name}</div>
+                        <div class="run-datetime">
+                            ${fmtDate(run.date)} · ${fmtTimeRange(run)}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map -->
+            ${hasRoute
+                ? `<div class="map-wrap"><div id="routeMap"></div></div>`
+                : `<div class="map-placeholder">
+                        <div class="map-placeholder-text">📍 No route data</div>
+                        <div class="map-placeholder-sub">This run has no GPS track</div>
+                    </div>`
+            }
+
+            <!-- Stats -->
+            <div class="section">
+                <div class="section-label">📊 Stats</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-big">${km.toFixed(2)}<span class="unit">km</span></div>
+                        <div class="stat-mini">Distance</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-big">${fmtTime(sec * 1000)}</div>
+                        <div class="stat-mini">Time</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-big">${pace}<span class="unit">/km</span></div>
+                        <div class="stat-mini">Avg Pace</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-big">${run.calories || 0}<span class="unit">kcal</span></div>
+                        <div class="stat-mini">Calories</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Elevation -->
+            <div class="section">
+                <div class="section-label">⛰️ Elevation</div>
+                ${hasElev
+                    ? `<div class="elev-grid">
+                        <div class="elev-box">
+                            <div class="elev-value gain">+${run.elevationGain || 0}m</div>
+                            <div class="elev-label">Gain</div>
+                        </div>
+                        <div class="elev-box">
+                            <div class="elev-value loss">−${run.elevationLoss || 0}m</div>
+                            <div class="elev-label">Loss</div>
+                        </div>
+                        <div class="elev-box">
+                            <div class="elev-value net">
+                                ${(run.netElevation >= 0 ? '+' : '') + (run.netElevation || 0)}m
+                            </div>
+                            <div class="elev-label">Net</div>
+                        </div>
+                        <div class="elev-box">
+                            <div class="elev-value net">
+                                ${run.maxElevation ? Math.round(run.maxElevation) : '—'}
+                            </div>
+                            <div class="elev-label">Max (m)</div>
+                        </div>
+                    </div>`
+                    : `<div class="elev-empty">No elevation data</div>`
+                }
+            </div>
+
+            <!-- Chart placeholder -->
+            <div class="section">
+                <div class="section-label">📈 Elevation Profile</div>
+                <div class="chart-box">
+                    <div class="map-placeholder-text">📈 Chart</div>
+                    <div class="map-placeholder-sub">Coming in Phase 3</div>
+                </div>
+            </div>
+
+            <!-- Delete -->
+            <button class="btn-delete" id="deleteBtn">🗑️ Delete This Run</button>
+        `;
+
+        if (hasRoute) initMap(run.route);
+        document.getElementById('deleteBtn').addEventListener('click', handleDelete);
+    }
+
+    // ─── Leaflet map ───
+    function initMap(route) {
+        // Small delay to ensure container is rendered with proper width
+        setTimeout(() => {
+            const container = document.getElementById('routeMap');
+            if (!container) return;
+
+            // Build latlngs array
+            const latlngs = route.map(p => [p.lat, p.lon]);
+
+            // Init map
+            leafletMap = L.map('routeMap', {
+                zoomControl: true,
+                attributionControl: true,
+                scrollWheelZoom: true
+            });
+
+            // Tile layer (OSM)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap'
+            }).addTo(leafletMap);
+
+            // Route polyline
+            const polyline = L.polyline(latlngs, {
+                color: '#f97316',
+                weight: 5,
+                opacity: 0.85,
+                lineCap: 'round',
+                lineJoin: 'round'
+            }).addTo(leafletMap);
+
+            // Start marker (green)
+            const startIcon = L.divIcon({
+                className: '',
+                html: '<div class="map-marker start"></div>',
+                iconSize: [16, 16],
+                iconAnchor: [8, 8]
+            });
+            L.marker(latlngs[0], { icon: startIcon })
+                .addTo(leafletMap)
+                .bindPopup('🟢 Start');
+
+            // End marker (red)
+            const endIcon = L.divIcon({
+                className: '',
+                html: '<div class="map-marker end"></div>',
+                iconSize: [16, 16],
+                iconAnchor: [8, 8]
+            });
+            L.marker(latlngs[latlngs.length - 1], { icon: endIcon })
+                .addTo(leafletMap)
+                .bindPopup('🔴 End');
+
+            // Fit bounds to route
+            leafletMap.fitBounds(polyline.getBounds(), { padding: [24, 24] });
+
+            // Fix map render (in case hidden)
+            setTimeout(() => leafletMap.invalidateSize(), 100);
+        }, 50);
+    }
+
+    async function handleDelete() {
+        if (!confirm('Delete this run permanently?')) return;
+        try {
+            const res = await fetch(`/api/runs/${runId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!res.ok) throw new Error('Delete failed');
+            showToast('🗑️ Run deleted');
+            setTimeout(() => window.location.href = 'run.html', 600);
+        } catch (err) {
+            showToast('❌ Delete failed', 'error');
+        }
+    }
+
+    backBtn.addEventListener('click', () => {
+        if (leafletMap) { try { leafletMap.remove(); } catch(e){} }
+        window.location.href = 'run.html';
+    });
+
+    loadRun();
+})();
+</script>
+</body>
+</html>

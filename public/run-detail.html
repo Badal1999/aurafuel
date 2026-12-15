@@ -174,14 +174,42 @@
             border: 1px dashed var(--border); border-radius: 12px;
         }
 
-        /* Chart placeholder */
+                /* Chart */
         .chart-box {
-            width: 100%; height: 160px;
+            width: 100%; height: 170px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+        .chart-placeholder {
+            width: 100%; height: 170px;
             background: var(--surface);
             border: 1px dashed var(--border);
             border-radius: var(--radius-md);
             display: flex; align-items: center; justify-content: center;
             flex-direction: column; gap: 6px;
+        }
+        .elev-svg {
+            width: 100%; height: 100%;
+            display: block;
+        }
+        .elev-tooltip {
+            position: absolute;
+            top: 4px;
+            transform: translateX(-50%);
+            background: rgba(26,26,26,0.95);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
 
         /* Delete button */
@@ -303,6 +331,145 @@
         return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
+        // ─── Haversine (chart ke liye) ───
+    function haversine(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const toRad = d => d * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+        return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    // ─── Elevation Chart (SVG) ───
+    function renderElevationChart(route) {
+        const container = document.getElementById('elevChart');
+        if (!container || !route || route.length < 2) return;
+
+        const W = 380, H = 140;
+        const padL = 30, padR = 10, padT = 10, padB = 22;
+        const chartW = W - padL - padR;
+        const chartH = H - padT - padB;
+
+        // Cumulative distances + altitudes
+        const dists = [0];
+        const alts = [route[0].alt || 0];
+        for (let i = 1; i < route.length; i++) {
+            const d = haversine(route[i-1].lat, route[i-1].lon, route[i].lat, route[i].lon);
+            dists.push(dists[i-1] + d);
+            alts.push(route[i].alt || 0);
+        }
+
+        const totalDist = dists[dists.length - 1] || 0.01;
+        let minAlt = Math.min(...alts);
+        let maxAlt = Math.max(...alts);
+        const altRange = Math.max(maxAlt - minAlt, 1);
+
+        // Map to SVG coords
+        const pts = alts.map((alt, i) => ({
+            x: padL + (dists[i] / totalDist) * chartW,
+            y: padT + (1 - (alt - minAlt) / altRange) * chartH,
+            alt, dist: dists[i]
+        }));
+
+        // Paths
+        const linePath = pts.map((p, i) =>
+            `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`
+        ).join(' ');
+        const fillPath = linePath +
+            ` L${(padL + chartW).toFixed(1)},${(padT + chartH).toFixed(1)} L${padL},${(padT + chartH).toFixed(1)} Z`;
+
+        // X-axis labels (distance)
+        let xLabels = '';
+        const numXL = 4;
+        for (let i = 0; i <= numXL; i++) {
+            const dVal = (totalDist / numXL) * i;
+            const x = padL + (i / numXL) * chartW;
+            xLabels += `<text x="${x.toFixed(1)}" y="${H - 5}" font-size="8.5" fill="#8c8c8c" text-anchor="middle" font-weight="600">${dVal.toFixed(1)}km</text>`;
+        }
+
+        // Y-axis labels (elevation)
+        const yLabels = `
+            <text x="${padL - 4}" y="${padT + 3}" font-size="8" fill="#8c8c8c" text-anchor="end" font-weight="600">${Math.round(maxAlt)}m</text>
+            <text x="${padL - 4}" y="${(padT + chartH + 3).toFixed(1)}" font-size="8" fill="#8c8c8c" text-anchor="end" font-weight="600">${Math.round(minAlt)}m</text>
+        `;
+
+        // Grid lines
+        let grid = '';
+        for (let i = 0; i <= 4; i++) {
+            const y = padT + (i / 4) * chartH;
+            grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + chartW}" y2="${y.toFixed(1)}" stroke="#e5e5e5" stroke-width="0.8" stroke-dasharray="2,2"/>`;
+        }
+
+        container.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" class="elev-svg">
+                <defs>
+                    <linearGradient id="elevFillGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="rgba(249,115,22,0.45)"/>
+                        <stop offset="100%" stop-color="rgba(249,115,22,0.03)"/>
+                    </linearGradient>
+                </defs>
+                ${grid}
+                <path d="${fillPath}" fill="url(#elevFillGrad)"/>
+                <path d="${linePath}" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                ${xLabels}
+                ${yLabels}
+                <line id="elevCrosshair" x1="0" y1="${padT}" x2="0" y2="${padT + chartH}" stroke="#1a1a1a" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+                <circle id="elevDot" cx="0" cy="0" r="4" fill="#f97316" stroke="#fff" stroke-width="2" opacity="0"/>
+            </svg>
+            <div class="elev-tooltip" id="elevTooltip" style="display:none;"></div>
+        `;
+
+        wireChartHover(pts, W);
+    }
+
+    // ─── Chart hover interactivity ───
+    function wireChartHover(pts, W) {
+        const svg = document.querySelector('.elev-svg');
+        const cross = document.getElementById('elevCrosshair');
+        const dot = document.getElementById('elevDot');
+        const tooltip = document.getElementById('elevTooltip');
+        if (!svg || !cross || !dot || !tooltip) return;
+
+        function update(clientX) {
+            const rect = svg.getBoundingClientRect();
+            const relX = (clientX - rect.left) / rect.width;
+            const svgX = relX * W;
+
+            // Find nearest point
+            let nearest = pts[0];
+            let best = Infinity;
+            for (const p of pts) {
+                const dd = Math.abs(p.x - svgX);
+                if (dd < best) { best = dd; nearest = p; }
+            }
+
+            cross.setAttribute('x1', nearest.x);
+            cross.setAttribute('x2', nearest.x);
+            cross.setAttribute('opacity', '1');
+            dot.setAttribute('cx', nearest.x);
+            dot.setAttribute('cy', nearest.y);
+            dot.setAttribute('opacity', '1');
+
+            tooltip.style.display = 'block';
+            tooltip.innerHTML = `<strong>${nearest.dist.toFixed(2)} km</strong> · ${Math.round(nearest.alt)} m`;
+            const pct = (nearest.x / W) * 100;
+            tooltip.style.left = `${Math.min(Math.max(pct, 15), 85)}%`;
+        }
+
+        function hide() {
+            cross.setAttribute('opacity', '0');
+            dot.setAttribute('opacity', '0');
+            tooltip.style.display = 'none';
+        }
+
+        svg.addEventListener('mousemove', e => update(e.clientX));
+        svg.addEventListener('mouseleave', hide);
+        svg.addEventListener('touchstart', e => e.touches[0] && update(e.touches[0].clientX), { passive: true });
+        svg.addEventListener('touchmove',  e => e.touches[0] && update(e.touches[0].clientX), { passive: true });
+        svg.addEventListener('touchend', hide);
+    }
+
     async function loadRun() {
         try {
             const res = await fetch(`/api/runs/${runId}`, {
@@ -402,20 +569,24 @@
                 }
             </div>
 
-            <!-- Chart placeholder -->
+                       <!-- Elevation Chart -->
             <div class="section">
                 <div class="section-label">📈 Elevation Profile</div>
-                <div class="chart-box">
-                    <div class="map-placeholder-text">📈 Chart</div>
-                    <div class="map-placeholder-sub">Coming in Phase 3</div>
-                </div>
+                ${hasRoute && hasElev
+                    ? `<div class="chart-box" id="elevChart"></div>`
+                    : `<div class="chart-placeholder">
+                            <div class="map-placeholder-text">${hasRoute ? '📍 No elevation data' : '📍 No route data'}</div>
+                            <div class="map-placeholder-sub">${hasRoute ? 'Elevation not tracked' : 'No GPS track available'}</div>
+                        </div>`
+                }
             </div>
 
             <!-- Delete -->
             <button class="btn-delete" id="deleteBtn">🗑️ Delete This Run</button>
         `;
 
-        if (hasRoute) initMap(run.route);
+                if (hasRoute) initMap(run.route);
+        if (hasRoute && hasElev) renderElevationChart(run.route);
         document.getElementById('deleteBtn').addEventListener('click', handleDelete);
     }
 

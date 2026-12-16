@@ -42,6 +42,7 @@ app.use('/api/weight', weightRoutes);
 app.use('/api/exercise', exerciseRoutes);   
 app.use('/api/tracker', require('./routes/tracker'));
 app.use('/api/runs', require('./routes/runs'));
+app.use('/api/weight', require('./routes/weight'));
 
 // ─── Default Route → index.html ───
 app.get('/', (req, res) => {

@@ -535,7 +535,17 @@ fetch('/api/auth/me', {
 .then(res => res.json())
 .then(data => {
     console.log('✅ Profile updated:', data);
-    // Also log weight to weightlogs collection
+
+    // 🆕 localStorage me fresh user data (initialWeight ke saath) save karo
+    if (data.user) {
+        currentUser.age = data.user.age;
+        currentUser.weight = data.user.weight;
+        currentUser.goal = data.user.goal;
+        currentUser.initialWeight = data.user.initialWeight;
+        const store = localStorage.getItem('aurafuel_currentUser') ? localStorage : sessionStorage;
+        store.setItem('aurafuel_currentUser', JSON.stringify(currentUser));
+    }
+
     return fetch('/api/weight', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },

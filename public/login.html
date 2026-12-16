@@ -72,13 +72,8 @@
             display: inline-block;
         }
         @keyframes boltPulse {
-            0%,
-            100% {
-                transform: scale(1) rotate(-5deg);
-            }
-            50% {
-                transform: scale(1.12) rotate(-2deg);
-            }
+            0%, 100% { transform: scale(1) rotate(-5deg); }
+            50% { transform: scale(1.12) rotate(-2deg); }
         }
         .logo-text {
             font-size: 19px;
@@ -266,34 +261,16 @@
             background: var(--success);
         }
         @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .animate-in {
             animation: fadeInUp 0.5s ease forwards;
         }
-        .delay-1 {
-            animation-delay: 0.1s;
-            opacity: 0;
-        }
-        .delay-2 {
-            animation-delay: 0.2s;
-            opacity: 0;
-        }
-        .delay-3 {
-            animation-delay: 0.3s;
-            opacity: 0;
-        }
-        .delay-4 {
-            animation-delay: 0.4s;
-            opacity: 0;
-        }
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .delay-3 { animation-delay: 0.3s; opacity: 0; }
+        .delay-4 { animation-delay: 0.4s; opacity: 0; }
     </style>
 </head>
 <body>
@@ -322,7 +299,7 @@
             </div>
             <div class="input-group animate-in delay-2" id="mobileGroup" style="display:none;">
                 <label class="input-label">Mobile Number</label>
-                <input type="tel" class="input-field" id="mobileInput" placeholder="+91 9876543210" maxlength="13">
+                <input type="tel" class="input-field" id="mobileInput" placeholder="+91 9876543210" maxlength="14">
                 <p class="error-msg" id="mobileError">Enter a valid 10-digit mobile number</p>
             </div>
             <div class="input-group animate-in delay-3">
@@ -376,11 +353,13 @@
                 });
             });
 
+            // ✅ FIXED: strip prefix before counting digits
             mobileInput.addEventListener('input', function() {
-                let value = this.value.replace(/\D/g, '');
-                if (value.length > 10) value = value.slice(0, 10);
-                if (value.length > 0) this.value = '+91 ' + value;
-                else this.value = '';
+                let raw = this.value;
+                if (raw.startsWith('+91')) raw = raw.slice(3).trimStart();
+                raw = raw.replace(/\D/g, '');
+                if (raw.length > 10) raw = raw.slice(0, 10);
+                this.value = raw ? '+91 ' + raw : '';
                 mobileError.classList.remove('show');
             });
 
@@ -407,7 +386,11 @@
                         isValid = false;
                     }
                 } else {
-                    if (mobileInput.value.replace(/\D/g, '').length !== 10) {
+                    // ✅ FIXED: strip prefix before counting
+                    let mobileDigits = mobileInput.value;
+                    if (mobileDigits.startsWith('+91')) mobileDigits = mobileDigits.slice(3).trimStart();
+                    mobileDigits = mobileDigits.replace(/\D/g, '');
+                    if (mobileDigits.length !== 10) {
                         mobileError.classList.add('show');
                         isValid = false;
                     }
@@ -437,7 +420,6 @@
                 const password = passwordInput.value;
                 const rememberMe = document.getElementById('rememberMe').checked;
 
-                // ✅ API CALL TO BACKEND
                 fetch('/api/auth/login', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -469,16 +451,8 @@
                     });
             });
 
-            document.getElementById('forgotPassword').addEventListener('click', function() {
-                const credential = activeTab === 'email' ?
-                    emailInput.value.trim() :
-                    mobileInput.value.trim();
-                if (!credential) {
-                    showToast('Enter your email or mobile first', false);
-                } else {
-                    showToast('🔜 Password reset link sent!', true);
-                }
-            });
+            // ✅ FIXED: Dead listener removed — link has real href, so it navigates naturally
+            // (Removing the broken listener also fixes Enter-to-submit below)
 
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' && document.activeElement && document.activeElement.closest('.app-shell')) {

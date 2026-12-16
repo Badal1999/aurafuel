@@ -7,6 +7,20 @@ require('dotenv').config();
 
 const router = express.Router();
 
+// ─── 🔒 Login attempt tracker (in-memory) ───
+// { credKey: { count: number, lockoutUntil: timestamp | null } }
+const loginAttempts = new Map();
+
+// Cleanup expired entries every 10 min (memory leak se bachao)
+setInterval(() => {
+    const now = Date.now();
+    for (const [key, val] of loginAttempts.entries()) {
+        if (val.lockoutUntil && now >= val.lockoutUntil) {
+            loginAttempts.delete(key);
+        }
+    }
+}, 10 * 60 * 1000);
+
 // Generate JWT Token
 const generateToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '30d' });
@@ -122,7 +136,7 @@ router.post('/send-otp', async (req, res) => {
     }
 });
 
-// ✅ Signup (unchanged, already works)
+// ✅ Signup
 router.post('/signup', async (req, res) => {
     try {
         const { fullName, email, mobile, password, gender, age, weight, goal, otp } = req.body;
@@ -186,7 +200,7 @@ router.post('/forgot-password', async (req, res) => {
     }
 });
 
-// ✅ Reset Password (unchanged)
+// ✅ Reset Password
 router.post('/reset-password', async (req, res) => {
     try {
         const { email, otp, newPassword } = req.body;
@@ -210,15 +224,67 @@ router.post('/reset-password', async (req, res) => {
     }
 });
 
-// ✅ Login (unchanged)
+// ✅ Login — 🔒 3 attempts, then 60s lockout
 router.post('/login', async (req, res) => {
     try {
         const { credential, password } = req.body;
-        const user = await User.findOne({ $or: [{ email: credential }, { mobile: credential }] });
-        if (!user) return res.status(400).json({ message: 'Invalid credentials' });
+        if (!credential || !password) {
+            return res.status(400).json({ message: 'Credential and password required' });
+        }
 
-        const isMatch = await user.comparePassword(password);
-        if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
+        const credKey = credential.toLowerCase().trim();
+
+        // ─── 1. Lockout check ───
+        const attempt = loginAttempts.get(credKey);
+        if (attempt && attempt.lockoutUntil && Date.now() < attempt.lockoutUntil) {
+            const retryAfter = Math.ceil((attempt.lockoutUntil - Date.now()) / 1000);
+            return res.status(429).json({
+                locked: true,
+                retryAfter,
+                message: `Too many failed attempts. Try again in ${retryAfter}s.`
+            });
+        }
+        // Lockout expired → clear
+        if (attempt && attempt.lockoutUntil && Date.now() >= attempt.lockoutUntil) {
+            loginAttempts.delete(credKey);
+        }
+
+        // ─── 2. Find user ───
+        const user = await User.findOne({
+            $or: [
+                { email: credKey },
+                { mobile: credential.trim() }
+            ]
+        });
+
+        // ─── 3. Verify password ───
+        const isValid = user && await user.comparePassword(password);
+
+        if (!isValid) {
+            const current = loginAttempts.get(credKey) || { count: 0, lockoutUntil: null };
+            current.count++;
+
+            if (current.count >= 3) {
+                // 🔒 Trigger lockout
+                current.lockoutUntil = Date.now() + 60000;   // 60 sec
+                current.count = 0;                            // reset for next round
+                loginAttempts.set(credKey, current);
+                return res.status(429).json({
+                    locked: true,
+                    retryAfter: 60,
+                    message: 'Too many failed attempts. Try again in 60s.'
+                });
+            }
+
+            loginAttempts.set(credKey, current);
+            return res.status(400).json({
+                message: 'Invalid credentials',
+                attemptsRemaining: 3 - current.count
+            });
+        }
+
+        // ─── 4. Success → clear attempts ───
+        loginAttempts.delete(credKey);
 
         const token = generateToken(user._id);
         res.json({
@@ -231,19 +297,29 @@ router.post('/login', async (req, res) => {
     }
 });
 
-// ✅ Get current user (unchanged)
+// ✅ Get current user
 router.get('/me', auth, async (req, res) => {
     res.json({ user: req.user });
 });
 
-// ✅ Update profile (unchanged)
+// ✅ Update profile
 router.put('/me', auth, async (req, res) => {
     try {
         const { goal, age, weight } = req.body;
         const updateFields = {};
         if (goal) updateFields.goal = goal;
         if (age !== undefined) updateFields.age = age;
-        if (weight !== undefined) updateFields.weight = weight;
+
+        if (weight !== undefined) {
+            updateFields.weight = weight;
+
+            // 🆕 Pehli baar onboarding weight → yahi "start weight" ban jayega
+            const existing = await User.findById(req.user._id).select('initialWeight');
+            if (existing && !existing.initialWeight) {
+                updateFields.initialWeight = weight;
+            }
+        }
+
         const user = await User.findByIdAndUpdate(req.user._id, { $set: updateFields }, { new: true }).select('-password');
         res.json({ message: 'Profile updated', user });
     } catch (error) {

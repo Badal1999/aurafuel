@@ -62,14 +62,47 @@
             border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px;
         }
 
-        .chart-container { display: flex; gap: 4px; align-items: flex-end; height: 100px; }
+        .chart-container { display: flex; gap: 4px; align-items: flex-end; height: 100px; padding-top: 16px; }
         .chart-bar {
             flex: 1; background: var(--border); border-radius: 4px 4px 0 0;
             position: relative; min-height: 4px;
+            transition: height 0.3s ease;
         }
         .chart-bar.filled { background: var(--cta); }
-        .chart-bar-label { font-size: 8px; color: var(--text-tertiary); text-align: center; margin-top: 4px; }
-        .chart-bar-value { font-size: 8px; color: var(--text-secondary); text-align: center; display: block; }
+        .chart-bar-label { font-size: 8px; color: var(--text-tertiary); text-align: center; margin-top: 4px; display: block; }
+        .chart-bar-value {
+            font-size: 9px; color: #fff; text-align: center;
+            position: absolute; top: 4px; left: 0; right: 0;
+            font-weight: 700;
+        }
+        .chart-bar-value.outside {
+            color: var(--text-secondary);
+            top: -14px;
+        }
+
+        /* Weight log row */
+        .weight-log-row {
+            display: flex; gap: 8px; margin-bottom: 12px;
+        }
+        .weight-input {
+            flex: 1; padding: 9px 12px;
+            border: 1px solid var(--border); border-radius: 10px;
+            font-size: 13px; font-weight: 600;
+            background: #fff; color: var(--text-primary);
+            outline: none; font-family: inherit;
+        }
+        .weight-input:focus { border-color: var(--cta); }
+        .weight-input::placeholder { color: var(--text-tertiary); font-weight: 500; }
+        .weight-log-btn {
+            padding: 9px 16px; background: var(--cta); color: #fff;
+            border: none; border-radius: 10px;
+            font-size: 12px; font-weight: 700;
+            cursor: pointer; font-family: inherit;
+            white-space: nowrap;
+            transition: transform 0.1s;
+        }
+        .weight-log-btn:active { transform: scale(0.96); }
+        .weight-log-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .calorie-day { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
         .calorie-day:last-child { border-bottom: none; }
@@ -101,12 +134,11 @@
         }
         .nav-item.active { color: var(--text-primary); font-weight: 600; }
         .nav-icon { font-size: 20px; }
-        .nav-add-btn {
-            width: 44px; height: 44px; background: var(--cta); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; cursor: pointer;
-            margin-top: -18px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); text-decoration: none;
+
+        .empty-note {
+            text-align: center; color: var(--text-tertiary);
+            font-size: 12px; padding: 16px 8px;
         }
-        .nav-add-icon { font-size: 22px; color: #fff; font-weight: 300; }
 
         @media (max-width: 380px) {
             .card { padding: 10px; }
@@ -121,9 +153,15 @@
         <div class="header-spacer"></div>
     </header>
     <div class="main-content">
+
         <!-- Weight Trend -->
         <div class="section-title">⚖️ Weight Trend (Last 7 Days)</div>
         <div class="card">
+            <div class="weight-log-row">
+                <input type="number" step="0.1" id="weightInput" class="weight-input"
+                       placeholder="Today's weight (kg)" inputmode="decimal">
+                <button id="logWeightBtn" class="weight-log-btn">+ Log</button>
+            </div>
             <div class="chart-container" id="weightChart"></div>
             <div style="display:flex; justify-content:space-between; margin-top:4px;" id="weightLabels"></div>
             <div style="font-size:10px; color:var(--text-secondary); margin-top:6px; text-align:center;" id="weightSummary"></div>
@@ -153,66 +191,127 @@
         <div class="card">
             <div class="streak-grid" id="streakGrid"></div>
         </div>
+
     </div>
 
-  <div class="bottom-nav">
-    <a href="dashboard.html" class="nav-item active"><span class="nav-icon">🏠</span><span>Home</span></a>
-    <a href="progress.html" class="nav-item"><span class="nav-icon">📊</span><span>Progress</span></a>
-    <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span><span>Profile</span></a>
-</div>
+    <div class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span><span>Home</span></a>
+        <a href="progress.html" class="nav-item active"><span class="nav-icon">📊</span><span>Progress</span></a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span><span>Profile</span></a>
+    </div>
 </div>
 
 <script>
 (async function() {
-    const currentUser = JSON.parse(localStorage.getItem('aurafuel_currentUser') || sessionStorage.getItem('aurafuel_currentUser'));
+    // ─── Auth ───
+    function safeParse(key) {
+        try { return JSON.parse(localStorage.getItem(key) || sessionStorage.getItem(key) || 'null'); }
+        catch { return null; }
+    }
+    const currentUser = safeParse('aurafuel_currentUser');
     if (!currentUser) { window.location.href = 'login.html'; return; }
     const token = localStorage.getItem('aurafuel_token') || sessionStorage.getItem('aurafuel_token');
-    const today = new Date();
+
     const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
-    // Helper to get last N days array
+    // ─── Timezone-safe date helper (local YYYY-MM-DD) ───
+    function localDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
     function getLastNDays(n) {
         const days = [];
-        for (let i = n-1; i >= 0; i--) {
-            const d = new Date(today);
+        const base = new Date();
+        base.setHours(12, 0, 0, 0);   // noon → timezone safe
+        for (let i = n - 1; i >= 0; i--) {
+            const d = new Date(base);
             d.setDate(d.getDate() - i);
-            days.push(d.toISOString().split('T')[0]);
+            days.push(localDate(d));
         }
         return days;
     }
 
+    const todayStr = localDate(new Date());
+
     // ────────────────── WEIGHT TREND ──────────────────
     async function loadWeightChart() {
-        const res = await fetch('/api/weight', {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        const logs = data.logs || [];
-        const last7Days = getLastNDays(7);
+         // 🆕 Fresh user data fetch karo (initialWeight ke liye)
+        try {
+            const meRes = await fetch('/api/auth/me', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (meRes.ok) {
+                const meData = await meRes.json();
+                if (meData.user) {
+                    Object.assign(currentUser, meData.user);
+                    const store = localStorage.getItem('aurafuel_currentUser') ? localStorage : sessionStorage;
+                    store.setItem('aurafuel_currentUser', JSON.stringify(currentUser));
+                }
+            }
+        } catch (e) { /* ignore */ }
 
+        
+        const last7Days = getLastNDays(7);
+        let logs = [];
+
+        try {
+            const res = await fetch('/api/weight', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                logs = data.logs || [];
+            }
+        } catch (err) {
+            console.warn('[Weight] Fetch failed:', err);
+        }
+
+        // Fallback: agar aaj ka log nahi hai aur user ka current weight hai, use karo
+        const hasToday = logs.some(l => (l.date || '').slice(0, 10) === todayStr);
+        if (!hasToday && currentUser.weight) {
+            logs.push({ date: todayStr, weight: Number(currentUser.weight) });
+        }
+
+        // Build values array for last 7 days
         const values = last7Days.map(date => {
-            const log = logs.find(l => l.date === date);
-            return log ? log.weight : null;
+            const log = logs.find(l => (l.date || '').slice(0, 10) === date);
+            return log ? Number(log.weight) : null;
         });
 
         const validWeights = values.filter(v => v !== null);
-        const minW = validWeights.length ? Math.min(...validWeights) : 0;
-        const maxW = validWeights.length ? Math.max(...validWeights) : 100;
-        const range = maxW - minW || 1;
 
+        // Chart container
         const container = document.getElementById('weightChart');
         const labelsContainer = document.getElementById('weightLabels');
         container.innerHTML = '';
         labelsContainer.innerHTML = '';
 
+        if (validWeights.length === 0) {
+            container.innerHTML = '<div class="empty-note" style="width:100%;">No weight data yet. Log today\'s weight above! ⚖️</div>';
+            document.getElementById('weightSummary').textContent = 'Log your weight to start tracking';
+            // Prefill input with current weight
+            const input = document.getElementById('weightInput');
+            if (input && currentUser.weight) input.value = currentUser.weight;
+            return;
+        }
+
+        const minW = Math.min(...validWeights) - 1;
+        const maxW = Math.max(...validWeights) + 1;
+        const range = maxW - minW || 1;
+
         last7Days.forEach((date, i) => {
             const w = values[i];
             const bar = document.createElement('div');
             bar.className = 'chart-bar';
-            if (w) {
+
+            if (w !== null) {
                 bar.classList.add('filled');
-                const heightPercent = ((w - minW) / range) * 60 + 20;
+                const heightPercent = ((w - minW) / range) * 60 + 30;
                 bar.style.height = heightPercent + '%';
+
                 const valSpan = document.createElement('span');
                 valSpan.className = 'chart-bar-value';
                 valSpan.textContent = w;
@@ -224,165 +323,238 @@
 
             const label = document.createElement('span');
             label.className = 'chart-bar-label';
-            label.textContent = dayNames[new Date(date).getDay()];
+            label.style.flex = '1';
+            label.textContent = dayNames[new Date(date + 'T12:00:00').getDay()];
             labelsContainer.appendChild(label);
         });
 
-        const startW = values[0];
-        const endW = values[values.length-1];
-        let diffStr = 'N/A';
-        if (startW !== null && endW !== null) {
-            const diff = (endW - startW).toFixed(1);
-            diffStr = (diff >= 0 ? '+' + diff : diff) + ' kg';
+        // Summary — first & last valid weights
+            // ─── Summary: Start = initialWeight (onboarding weight) ───
+        const startWeight = currentUser.initialWeight
+            || (logs.length ? Number(logs[0].weight) : null)
+            || currentUser.weight
+            || null;
+
+        const currentWeight = validWeights.length
+            ? validWeights[validWeights.length - 1]
+            : (logs.length ? Number(logs[logs.length - 1].weight) : currentUser.weight) || null;
+
+        if (startWeight == null || currentWeight == null) {
+            document.getElementById('weightSummary').textContent = 'Log your weight to start tracking';
+        } else {
+            const diff = (currentWeight - startWeight).toFixed(1);
+            let diffStr;
+            if (Number(diff) === 0) diffStr = 'no change';
+            else diffStr = (diff > 0 ? '+' + diff : diff) + ' kg';
+
+            document.getElementById('weightSummary').textContent =
+                `Start: ${startWeight} kg → Current: ${currentWeight} kg (${diffStr})`;
         }
-        document.getElementById('weightSummary').textContent = `Start: ${startW || '?'} kg → Current: ${endW || '?'} kg (${diffStr})`;
+
+        // Prefill input with current weight
+        const input = document.getElementById('weightInput');
+        if (input && !input.value && currentUser.weight) input.value = currentUser.weight;
     }
 
-    // ────────────────── CALORIE INTAKE ──────────────────
+    // ─── Log weight button ───
+    document.getElementById('logWeightBtn').addEventListener('click', async () => {
+        const input = document.getElementById('weightInput');
+        const btn = document.getElementById('logWeightBtn');
+        const val = parseFloat(input.value);
+        if (!val || val < 20 || val > 300) {
+            alert('Enter a valid weight (20-300 kg)');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '...';
+
+        try {
+            const res = await fetch('/api/weight', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ date: todayStr, weight: val })
+            });
+            if (!res.ok) throw new Error('Save failed');
+
+            // Update currentUser in storage
+            currentUser.weight = val;
+            const store = localStorage.getItem('aurafuel_currentUser') ? localStorage : sessionStorage;
+            store.setItem('aurafuel_currentUser', JSON.stringify(currentUser));
+
+            await loadWeightChart();
+            btn.textContent = '✓';
+            setTimeout(() => { btn.textContent = '+ Log'; btn.disabled = false; }, 1200);
+        } catch (err) {
+            console.error('[Weight] Save failed:', err);
+            alert('Could not save weight. Try again.');
+            btn.textContent = '+ Log';
+            btn.disabled = false;
+        }
+    });
+
+    // ────────────────── CALORIE INTAKE (fixed) ──────────────────
     async function loadCalorieIntake() {
         const last7Days = getLastNDays(7);
-        const start = last7Days[0], end = last7Days[last7Days.length-1];
-        const res = await fetch(`/api/meals/range?start=${start}&end=${end}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        const meals = data.meals || [];
-
         const container = document.getElementById('calorieCard');
-        container.innerHTML = '';
 
-        last7Days.forEach(date => {
-            const dayMeals = meals.filter(m => m.date === date);
-            const totalCal = dayMeals.reduce((sum, m) => sum + (m.totalCalories || 0), 0);
-            const dateObj = new Date(date);
-            const dayName = dayNames[dateObj.getDay()];
-            container.innerHTML += `<div class="calorie-day"><span class="calorie-day-name">${dayName} (${date})</span><span class="calorie-day-cal">${totalCal} kcal</span></div>`;
-        });
+        try {
+            // 1. Plan targets (mealType → calories)
+            const planRes = await fetch('/api/meals/latest', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const planData = planRes.ok ? await planRes.json() : { meals: [] };
+            const planMeals = planData.meals || [];
+
+            const mealTargets = {};
+            planMeals.forEach(m => {
+                if (m.mealType) mealTargets[m.mealType] = m.totalCalories || 0;
+            });
+
+            // 2. Har din ke meal checks (parallel)
+            const checksData = await Promise.all(
+                last7Days.map(date =>
+                    fetch(`/api/tracker/meal/${date}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    })
+                    .then(r => r.ok ? r.json() : { meals: [] })
+                    .then(d => ({ date, meals: d.meals || [] }))
+                    .catch(() => ({ date, meals: [] }))
+                )
+            );
+
+            // 3. Render
+            container.innerHTML = '';
+            checksData.forEach(({ date, meals: checkedMeals }) => {
+                const totalCal = checkedMeals.reduce((sum, mt) => sum + (mealTargets[mt] || 0), 0);
+                const dateObj = new Date(date + 'T12:00:00');
+                const dayName = dayNames[dateObj.getDay()];
+                container.innerHTML += `<div class="calorie-day"><span class="calorie-day-name">${dayName} (${date})</span><span class="calorie-day-cal">${totalCal} kcal</span></div>`;
+            });
+        } catch (err) {
+            console.error('[Calorie] Failed:', err);
+            container.innerHTML = '<div class="empty-note">Could not load calorie data</div>';
+        }
     }
 
     // ────────────────── WATER INTAKE ──────────────────
     async function loadWaterIntake() {
         const last7Days = getLastNDays(7);
-        const start = last7Days[0], end = last7Days[last7Days.length-1];
-        const res = await fetch(`/api/tracker/water/range?start=${start}&end=${end}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        const logs = data.logs || [];
-        const grid = document.getElementById('waterGrid');
-        grid.innerHTML = '';
+        const start = last7Days[0], end = last7Days[last7Days.length - 1];
+        try {
+            const res = await fetch(`/api/tracker/water/range?start=${start}&end=${end}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = res.ok ? await res.json() : { logs: [] };
+            const logs = data.logs || [];
+            const grid = document.getElementById('waterGrid');
+            grid.innerHTML = '';
 
-        let totalGlasses = 0, daysWithData = 0;
-        last7Days.forEach(date => {
-            const log = logs.find(l => l.date === date);
-            const glasses = log ? log.glasses : 0;
-            if (glasses > 0) daysWithData++;
-            totalGlasses += glasses;
-            const dayDiv = document.createElement('div');
-            dayDiv.className = 'water-day';
-            dayDiv.innerHTML = `<span class="water-icon">💧</span><div class="water-num">${glasses}/8</div>`;
-            grid.appendChild(dayDiv);
-        });
+            let totalGlasses = 0, daysWithData = 0, bestDay = 0;
+            last7Days.forEach(date => {
+                const log = logs.find(l => (l.date || '').slice(0, 10) === date);
+                const glasses = log ? log.glasses : 0;
+                if (glasses > 0) daysWithData++;
+                if (glasses > bestDay) bestDay = glasses;
+                totalGlasses += glasses;
 
-        const avg = daysWithData > 0 ? (totalGlasses / daysWithData).toFixed(1) : 0;
-        const bestDay = logs.length ? Math.max(...logs.map(l => l.glasses)) : 0;
-        document.getElementById('waterSummary').textContent = `Best: ${bestDay}/8 · Average: ${avg} glasses/day`;
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'water-day';
+                dayDiv.innerHTML = `<span class="water-icon">💧</span><div class="water-num">${glasses}/8</div>`;
+                grid.appendChild(dayDiv);
+            });
+
+            const avg = daysWithData > 0 ? (totalGlasses / daysWithData).toFixed(1) : 0;
+            document.getElementById('waterSummary').textContent =
+                `Best: ${bestDay}/8 · Average: ${avg} glasses/day`;
+        } catch (err) {
+            console.error('[Water] Failed:', err);
+            document.getElementById('waterGrid').innerHTML = '<div class="empty-note" style="width:100%;">Could not load water data</div>';
+        }
     }
 
     // ────────────────── EXERCISE CONSISTENCY ──────────────────
     async function loadExerciseChart() {
         const last7Days = getLastNDays(7);
-        const start = last7Days[0], end = last7Days[last7Days.length-1];
-        const res = await fetch(`/api/tracker/exercise/range?start=${start}&end=${end}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        const checkedDates = data.checkedDates || [];
+        const start = last7Days[0], end = last7Days[last7Days.length - 1];
+        try {
+            const res = await fetch(`/api/tracker/exercise/range?start=${start}&end=${end}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = res.ok ? await res.json() : { checkedDates: [] };
+            const checkedDates = data.checkedDates || [];
 
-        const chartContainer = document.getElementById('exerciseChart');
-        const labelsContainer = document.getElementById('exerciseLabels');
-        chartContainer.innerHTML = '';
-        labelsContainer.innerHTML = '';
+            const chartContainer = document.getElementById('exerciseChart');
+            const labelsContainer = document.getElementById('exerciseLabels');
+            chartContainer.innerHTML = '';
+            labelsContainer.innerHTML = '';
 
-        let count = 0;
-        last7Days.forEach((date, i) => {
-            const bar = document.createElement('div');
-            bar.style.flex = '1';
-            bar.style.borderRadius = '4px';
-            const isChecked = checkedDates.includes(date);
-            bar.style.background = isChecked ? 'var(--cta)' : 'var(--border)';
-            bar.style.height = isChecked ? '100%' : '40%';
-            chartContainer.appendChild(bar);
+            let count = 0;
+            last7Days.forEach(date => {
+                const isChecked = checkedDates.includes(date);
+                const bar = document.createElement('div');
+                bar.style.flex = '1';
+                bar.style.borderRadius = '4px';
+                bar.style.background = isChecked ? 'var(--cta)' : 'var(--border)';
+                bar.style.height = isChecked ? '100%' : '40%';
+                chartContainer.appendChild(bar);
 
-            const label = document.createElement('span');
-            label.style.flex = '1';
-            label.style.textAlign = 'center';
-            label.textContent = dayNames[new Date(date).getDay()];
-            labelsContainer.appendChild(label);
+                const label = document.createElement('span');
+                label.style.flex = '1';
+                label.style.textAlign = 'center';
+                label.textContent = dayNames[new Date(date + 'T12:00:00').getDay()];
+                labelsContainer.appendChild(label);
 
-            if (isChecked) count++;
-        });
+                if (isChecked) count++;
+            });
 
-        document.getElementById('exerciseSummary').textContent = `${count}/7 days · ${count >= 5 ? '🔥 Good consistency' : 'Keep pushing!'}`;
+            document.getElementById('exerciseSummary').textContent =
+                `${count}/7 days · ${count >= 5 ? '🔥 Good consistency' : 'Keep pushing!'}`;
+        } catch (err) {
+            console.error('[Exercise] Failed:', err);
+            document.getElementById('exerciseSummary').textContent = 'Could not load exercise data';
+        }
     }
 
     // ────────────────── STREAK CALENDAR ──────────────────
     async function loadStreakCalendar() {
-        // Fetch all meal and exercise check dates for last 30 days
         const last30Days = getLastNDays(30);
-        const start = last30Days[0], end = last30Days[last30Days.length-1];
+        const start = last30Days[0], end = last30Days[last30Days.length - 1];
 
-        const [mealRes, exerciseRes] = await Promise.all([
-            fetch(`/api/tracker/meal/${end}`), // we need a range route, but we can just get all by fetching streak route which gives dates? Actually we need per-day active status. We'll create a route /api/tracker/active-dates?start=...&end=... that returns array of dates with any activity. But we haven't defined that. For now, we can use the streak route's logic client-side by fetching meal checks and exercise checks separately. We don't have range route for meal checks. Let's improvise: we'll fetch the streak route which already returns the streak count; we need the calendar. We can loop through 30 days and check for each date using the same logic as streak? Too many calls. Better to define a new route /api/tracker/active-dates that returns all dates within range that have either a meal check or exercise check. We'll add that route.
-        ]);
+        try {
+            const res = await fetch(`/api/tracker/active-dates?start=${start}&end=${end}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = res.ok ? await res.json() : { dates: [] };
+            const activeDates = data.dates || [];
 
-        // Temporary: we'll just draw an empty grid for now, and I'll provide the route later.
-        // Since we want full solution, let's provide the route first.
+            const grid = document.getElementById('streakGrid');
+            grid.innerHTML = '';
+
+            last30Days.forEach(date => {
+                const cell = document.createElement('div');
+                cell.className = 'streak-cell';
+                if (activeDates.includes(date)) cell.classList.add('active');
+                if (date === todayStr) cell.classList.add('today');
+                const day = new Date(date + 'T12:00:00').getDate();
+                cell.textContent = day;
+                grid.appendChild(cell);
+            });
+        } catch (err) {
+            console.error('[Streak] Failed:', err);
+            document.getElementById('streakGrid').innerHTML = '<div class="empty-note" style="grid-column:1/-1;">Could not load streak data</div>';
+        }
     }
 
-    // We need a route: GET /api/tracker/active-dates?start=...&end=...
-    // Returns { dates: ["2026-05-20", ...] }
+    // ─── Load all sections (parallel for speed) ───
+    await Promise.all([
+        loadWeightChart(),
+        loadCalorieIntake(),
+        loadWaterIntake(),
+        loadExerciseChart(),
+        loadStreakCalendar()
+    ]);
 
-    // So I'll add that route in the backend snippet.
-
-    // For now, I'll implement the calendar using that route.
-    async function loadStreakCalendar() {
-        const last30Days = getLastNDays(30);
-        const start = last30Days[0], end = last30Days[last30Days.length-1];
-        const res = await fetch(`/api/tracker/active-dates?start=${start}&end=${end}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        const activeDates = data.dates || [];
-        const grid = document.getElementById('streakGrid');
-        grid.innerHTML = '';
-        const todayStr = today.toISOString().split('T')[0];
-        last30Days.forEach(date => {
-            const cell = document.createElement('div');
-            cell.className = 'streak-cell';
-            if (activeDates.includes(date)) cell.classList.add('active');
-            if (date === todayStr) cell.classList.add('today');
-            const day = new Date(date).getDate();
-            cell.textContent = day;
-            grid.appendChild(cell);
-        });
-    }
-
-    // Add the missing route in routes/tracker.js:
-    // router.get('/active-dates', auth, async (req, res) => {
-    //     const { start, end } = req.query;
-    //     const mealDates = await MealCheck.distinct('date', { user: req.user._id, date: {$gte: start, $lte: end} });
-    //     const exerciseDates = await ExerciseCheck.distinct('date', { user: req.user._id, date: {$gte: start, $lte: end} });
-    //     const dates = [...new Set([...mealDates, ...exerciseDates])];
-    //     res.json({ dates });
-    // });
-
-    // Load all sections
-    await loadWeightChart();
-    await loadCalorieIntake();
-    await loadWaterIntake();
-    await loadExerciseChart();
-    await loadStreakCalendar();
 })();
 </script>
 </body>

@@ -41,7 +41,9 @@ const userSchema = new mongoose.Schema({
         type: String,
         enum: ['weight_loss', 'muscle_gain', 'maintenance'],
         default: 'maintenance'
-    }
+    },
+    weight:        { type: Number },
+    initialWeight: { type: Number, default: null },   // 🆕 onboarding weight = start weight
 }, {
     timestamps: true
 });

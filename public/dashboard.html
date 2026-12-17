@@ -16,9 +16,6 @@
             --success: #10b981;
             --warning: #f59e0b;
             --error: #ef4444;
-            --water-1: #38bdf8;
-            --water-2: #0284c7;
-            --water-soft: rgba(56,189,248,0.22);
             --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
             --shadow-md: 0 6px 16px rgba(0,0,0,0.08);
             --shadow-lg: 0 12px 28px rgba(0,0,0,0.12);
@@ -31,7 +28,10 @@
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
             font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #f5f5f5;
+            background:
+                radial-gradient(circle at 20% 10%, rgba(56,189,248,0.10), transparent 40%),
+                radial-gradient(circle at 80% 90%, rgba(249,115,22,0.08), transparent 45%),
+                #eef2f6;
             color: var(--text-primary);
             display: flex; justify-content: center; align-items: center;
             min-height: 100vh; min-height: 100dvh; padding: 16px;
@@ -39,9 +39,15 @@
         .app-shell {
             width: 100%; max-width: 420px; height: 720px;
             max-height: calc(100dvh - 32px);
-            background: var(--bg); border-radius: var(--radius-xl);
-            overflow: hidden; box-shadow: var(--shadow-lg);
-            border: 1px solid var(--border); display: flex; flex-direction: column;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow:
+                0 24px 60px rgba(15,23,42,0.18),
+                0 4px 14px rgba(15,23,42,0.08),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.6);
+            display: flex; flex-direction: column;
             position: relative;
         }
         .header {
@@ -52,9 +58,11 @@
         }
         .header-left { display: flex; align-items: center; gap: 10px; }
         .avatar-circle {
-            width: 42px; height: 42px; border-radius: 50%; background: var(--cta);
+            width: 42px; height: 42px; border-radius: 50%;
+            background: linear-gradient(135deg, #1a1a1a, #333);
             color: #fff; display: flex; align-items: center; justify-content: center;
             font-weight: 700; font-size: 18px; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.25);
         }
         .greeting-text .greeting {
             font-size: 12px; color: var(--text-secondary); font-weight: 500;
@@ -65,53 +73,99 @@
         }
         .header-icons { display: flex; gap: 12px; }
         .icon-circle {
-            width: 38px; height: 38px; border-radius: 50%; background: var(--surface);
-            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            width: 38px; height: 38px; border-radius: 50%;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 2px 8px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.9);
+            display: flex; align-items: center; justify-content: center;
             cursor: pointer; font-size: 16px; position: relative;
         }
         .badge-dot {
             width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
             position: absolute; top: 6px; right: 6px;
+            box-shadow: 0 0 0 2px #fff;
         }
         .dropdown-menu {
-            position: absolute; top: 70px; left: 20px; background: var(--bg);
-            border: 1px solid var(--border); border-radius: var(--radius-md);
-            box-shadow: var(--shadow-md); min-width: 180px; z-index: 1000;
+            position: absolute; top: 70px; left: 20px;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255,255,255,0.8);
+            border-radius: var(--radius-md);
+            box-shadow: 0 12px 32px rgba(15,23,42,0.14), inset 0 1px 0 rgba(255,255,255,0.9);
+            min-width: 180px; z-index: 1000;
             display: none; flex-direction: column; overflow: hidden;
         }
         .dropdown-menu.show { display: flex; }
         .dropdown-item {
             padding: 12px 16px; font-size: 13px; font-weight: 500; color: var(--text-primary);
-            cursor: pointer; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px;
+            cursor: pointer; border-bottom: 1px solid rgba(0,0,0,0.06);
+            display: flex; align-items: center; gap: 8px;
         }
         .dropdown-item:last-child { border-bottom: none; color: var(--error); }
-        .dropdown-item:hover { background: var(--surface); }
+        .dropdown-item:hover { background: rgba(56,189,248,0.06); }
 
         .main-content { flex: 1; overflow-y: auto; padding: 0 20px 10px 20px; }
 
-        /* ─── Calorie Card ─── */
+        /* ─── 💎 LIQUID GLASS Calorie Card ─── */
         .calorie-card {
-            background: linear-gradient(160deg, #f8fcff 0%, #f0f9ff 55%, #fafafa 100%);
+            position: relative; overflow: hidden;
+            background:
+                linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.9) 55%, rgba(255,255,255,0.85) 100%);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
             border-radius: var(--radius-lg); padding: 20px;
-            border: 1px solid rgba(56,189,248,0.18); margin-bottom: 16px;
+            border: 1px solid rgba(255,255,255,0.85);
+            box-shadow:
+                0 8px 28px rgba(56,189,248,0.14),
+                0 2px 8px rgba(15,23,42,0.05),
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                inset 0 -1px 0 rgba(56,189,248,0.06);
+            margin-bottom: 16px;
+        }
+        /* Glass top-left light reflection */
+        .calorie-card::before {
+            content: ''; position: absolute; top: -40%; left: -20%;
+            width: 70%; height: 120%;
+            background: radial-gradient(ellipse, rgba(255,255,255,0.55), transparent 70%);
+            pointer-events: none; transform: rotate(-20deg);
+        }
+        /* Glass bottom soft blue tint */
+        .calorie-card::after {
+            content: ''; position: absolute; bottom: -30%; right: -20%;
+            width: 80%; height: 90%;
+            background: radial-gradient(ellipse, rgba(56,189,248,0.14), transparent 70%);
+            pointer-events: none;
         }
         .calorie-header {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; position: relative; z-index: 1;
         }
-        .calorie-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.8px; }
-        .calorie-goal { font-size: 12px; color: var(--text-tertiary); font-weight: 500; }
-        .calorie-row { display: flex; align-items: center; gap: 16px; }
+        .calorie-label {
+            font-size: 12px; font-weight: 700; color: #0284c7;
+            text-transform: uppercase; letter-spacing: 0.9px;
+        }
+        .calorie-goal { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+        .calorie-row { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
 
-        /* ─── 💧 Liquid Ring ─── */
+        /* ─── 💧 Liquid Glass Ring ─── */
         .progress-ring-wrap {
-            position: relative; width: 92px; height: 92px; flex-shrink: 0;
+            position: relative; width: 96px; height: 96px; flex-shrink: 0;
         }
         .liquid-svg {
             width: 100%; height: 100%; display: block; overflow: visible;
-            filter: drop-shadow(0 6px 14px rgba(56,189,248,0.28));
+            filter: drop-shadow(0 6px 16px rgba(56,189,248,0.35));
+            transition: filter 0.4s ease;
         }
-        .liquid-bg-circle { fill: #f0f9ff; stroke: #e0f2fe; stroke-width: 2; }
-        .liquid-rim { fill: none; stroke: rgba(56,189,248,0.35); stroke-width: 2.5; }
+        .liquid-bg-circle {
+            fill: url(#glassBg);
+            stroke: rgba(255,255,255,0.85); stroke-width: 2;
+        }
+        .liquid-glass-rim {
+            fill: none; stroke: url(#glassRim); stroke-width: 3;
+            filter: drop-shadow(0 0 4px rgba(255,255,255,0.8));
+        }
         .liquid-fill-group {
             transform: translateY(94px);
             transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
@@ -121,7 +175,15 @@
         @keyframes waveShiftFront { from { transform: translateX(0); } to { transform: translateX(-100px); } }
         @keyframes waveShiftBack  { from { transform: translateX(0); } to { transform: translateX(100px); } }
 
-        .bubble { fill: rgba(255,255,255,0.85); opacity: 0; animation: bubbleUp 3.6s ease-in infinite; }
+        /* Glass shine overlay inside the liquid */
+        .liquid-shine {
+            position: absolute; inset: 0; pointer-events: none;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 26%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.15) 25%, transparent 55%);
+            z-index: 2;
+        }
+
+        .bubble { fill: rgba(255,255,255,0.9); opacity: 0; animation: bubbleUp 3.6s ease-in infinite; }
         .bubble.b2 { animation-delay: 1.1s; animation-duration: 4.3s; }
         .bubble.b3 { animation-delay: 2.3s; animation-duration: 3.9s; }
         @keyframes bubbleUp {
@@ -132,57 +194,65 @@
 
         .ring-center-text {
             position: absolute; inset: 0; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; pointer-events: none;
+            align-items: center; justify-content: center; pointer-events: none; z-index: 3;
         }
         .ring-percent {
-            font-size: 18px; font-weight: 800; color: #0c4a6e;
-            text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+            font-size: 19px; font-weight: 800; color: #0c4a6e;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.95), 0 0 1px rgba(255,255,255,0.8);
         }
-        .ring-label-sm { font-size: 9px; color: #64748b; font-weight: 600; }
+        .ring-label-sm { font-size: 9px; color: #475569; font-weight: 700; letter-spacing: 0.3px; }
 
         /* Complete state — green */
         .progress-ring-wrap.complete .wave-front { fill: url(#liquidGradGreen); }
         .progress-ring-wrap.complete .wave-back  { fill: url(#liquidGradGreen); opacity: 0.45; }
-        .progress-ring-wrap.complete .liquid-rim { stroke: rgba(16,185,129,0.55); }
+        .progress-ring-wrap.complete .liquid-rim { stroke: rgba(16,185,129,0.7); }
         .progress-ring-wrap.complete .ring-percent { color: #065f46; }
-        .progress-ring-wrap.complete .liquid-svg { filter: drop-shadow(0 6px 14px rgba(16,185,129,0.32)); }
+        .progress-ring-wrap.complete .liquid-svg { filter: drop-shadow(0 6px 16px rgba(16,185,129,0.4)); }
 
         .calorie-info { flex: 1; }
         .calorie-consumed { font-size: 32px; font-weight: 300; color: var(--text-primary); letter-spacing: -1px; line-height: 1; }
         .calorie-unit { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
         .calorie-remaining { font-size: 13px; color: var(--text-tertiary); margin-top: 4px; font-weight: 500; }
 
-        /* ─── 💧 Watery Checklist ─── */
+                  /* ─── Simple White Checklist (checked = liquid glass) ─── */
         .checklist { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
         .checklist-item {
             position: relative; overflow: hidden;
-            display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-            background: linear-gradient(135deg, rgba(240,249,255,0.9) 0%, rgba(255,255,255,0.96) 100%);
-            border: 1px solid rgba(56,189,248,0.22);
+            display: flex; align-items: center; gap: 12px; padding: 13px 15px;
+            background: #ffffff;
+            border: 1px solid var(--border);
             border-radius: var(--radius-md); cursor: pointer;
-            transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s, background 0.25s;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(14,165,233,0.06);
+            transition: transform 0.18s ease, border-color 0.2s, background 0.25s, box-shadow 0.22s ease;
         }
         .checklist-item:hover {
-            transform: translateY(-1px);
-            border-color: rgba(56,189,248,0.42);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(56,189,248,0.16);
+            border-color: #d4d4d4;
         }
         .checklist-item:active { transform: scale(0.985); }
-        .checklist-item.checked {
-            border-color: rgba(16,185,129,0.5);
-            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-            cursor: default;
+       
+            .checklist-item.checked {
+            box-shadow:
+                0 2px 8px rgba(15,23,42,0.05),
+                inset 0 1px 0 rgba(255,255,255,0.95);
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+            cursor: pointer;
+            border: none;
         }
+        /* .checklist-item.checked::after {
+            content: ''; position: absolute; inset: 0;
+                 background:
+                 radial-gradient(ellipse at 0% 0%, rgba(255,255,255,0.65) 0%, transparent 55%), 
+                radial-gradient(ellipse at 100% 100%, rgba(56,189,248,0.16) 0%, transparent 60%); 
+                pointer-events: none; border-radius: inherit; 
+        } */
         .checklist-item.disabled { opacity: 0.5; pointer-events: none; cursor: not-allowed; }
-
-        /* Shimmer sweep jab checked ho */
+        /* Shimmer sweep on checked */
         .checklist-item.checked::before {
             content: ''; position: absolute; inset: 0;
-            background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.6) 50%, transparent 70%);
+            background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.65) 50%, transparent 70%);
             transform: translateX(-100%);
             animation: cardShimmer 2.8s ease infinite;
-            pointer-events: none;
+            pointer-events: none; z-index: 1;
         }
         @keyframes cardShimmer {
             0%        { transform: translateX(-100%); }
@@ -192,41 +262,56 @@
         /* Ripple on click */
         .ripple {
             position: absolute; border-radius: 50%;
-            background: rgba(56,189,248,0.32);
+            background: radial-gradient(circle, rgba(56,189,248,0.4) 0%, rgba(56,189,248,0.1) 70%);
             transform: scale(0); opacity: 1;
-            animation: rippleAnim 0.55s ease-out forwards;
-            pointer-events: none;
+            animation: rippleAnim 0.6s ease-out forwards;
+            pointer-events: none; z-index: 2;
         }
         @keyframes rippleAnim {
             to { transform: scale(3.2); opacity: 0; }
         }
 
-        .check-emoji { font-size: 20px; width: 24px; text-align: center; position: relative; z-index: 1; }
-        .check-info { flex: 1; position: relative; z-index: 1; }
-        .check-name { font-size: 14px; font-weight: 600; }
-        .check-cal { font-size: 11px; color: var(--text-secondary); }
+        .check-emoji { font-size: 20px; width: 24px; text-align: center; position: relative; z-index: 2; }
+        .check-info { flex: 1; position: relative; z-index: 2; }
+        .check-name { font-size: 14px; font-weight: 700; color: #1a1a1a; }
+        .check-cal { font-size: 11px; color: #64748b; }
         .check-box {
-            width: 22px; height: 22px; border-radius: 50%;
-            border: 2px solid rgba(56,189,248,0.45);
-            background: rgba(255,255,255,0.6);
+            width: 24px; height: 24px; border-radius: 50%;
+            border: 2px solid rgba(56,189,248,0.5);
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(4px);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
             display: flex; align-items: center; justify-content: center; font-size: 13px;
-            position: relative; z-index: 1;
-            transition: background 0.2s, border-color 0.2s;
+            position: relative; z-index: 2;
+            transition: background 0.25s, border-color 0.25s, transform 0.2s;
         }
-        .checklist-item.checked .check-box {
-            background: var(--success); border-color: var(--success); color: #fff;
+               .checklist-item.checked .check-box {
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            border-color: #0284c7;
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(56,189,248,0.4), inset 0 1px 0 rgba(255,255,255,0.4);
         }
 
-        .section-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+        .section-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.1px; }
 
+        /* ─── Glass Mini Cards ─── */
         .mini-card-row { display: flex; gap: 10px; margin-bottom: 16px; }
         .mini-card {
-            flex: 1; background: var(--surface); border-radius: var(--radius-md);
-            padding: 14px; border: 1px solid var(--border); cursor: pointer;
+            flex: 1;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.85) 100%);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-md);
+            padding: 14px; border: 1px solid rgba(255,255,255,0.85);
+            box-shadow:
+                0 2px 8px rgba(15,23,42,0.05),
+                inset 0 1px 0 rgba(255,255,255,0.95);
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
         }
+        .mini-card:active { transform: scale(0.97); }
         .mini-card-icon { font-size: 22px; margin-bottom: 6px; }
-        .mini-card-value { font-size: 20px; font-weight: 700; }
-        .mini-card-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+        .mini-card-value { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+        .mini-card-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
 
         .setup-banner {
             background: var(--warning); color: #1a1a1a; padding: 12px 16px; border-radius: var(--radius-md);
@@ -238,39 +323,46 @@
             display: flex; justify-content: space-around; align-items: center;
             padding: 8px 16px 14px 16px;
             padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-            border-top: 1px solid var(--border); background: var(--bg);
+            border-top: 1px solid rgba(0,0,0,0.05);
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
         }
         .nav-item {
             display: flex; flex-direction: column; align-items: center; gap: 3px;
             cursor: pointer; color: var(--text-tertiary); font-size: 10px; font-weight: 500;
             text-decoration: none;
         }
-        .nav-item.active { color: var(--text-primary); font-weight: 600; }
+        .nav-item.active { color: var(--text-primary); font-weight: 700; }
         .nav-icon { font-size: 20px; }
 
         .toast {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            background: var(--success); color: #fff; padding: 10px 22px; border-radius: var(--radius-full);
+            background: rgba(16,185,129,0.95);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 6px 20px rgba(16,185,129,0.35);
+            color: #fff; padding: 10px 22px; border-radius: var(--radius-full);
             font-size: 13px; font-weight: 600; z-index: 1000; opacity: 0; pointer-events: none;
             transition: opacity 0.3s;
         }
         .toast.show { opacity: 1; }
-        .toast.warning { background: var(--warning); color: #1a1a1a; }
-        .toast.error { background: var(--error); }
+        .toast.warning { background: rgba(245,158,11,0.95); color: #1a1a1a; }
+        .toast.error { background: rgba(239,68,68,0.95); }
 
         #weightMiniCard { cursor: default; }
 
-        /* ─── 📱 Mobile full-screen (no card mockup) ─── */
+        /* ─── 📱 Mobile full-screen ─── */
         @media (max-width: 480px) {
             body {
                 padding: 0;
                 align-items: stretch;
-                background: var(--bg);
+                background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
             }
             .app-shell {
                 max-width: 100%; width: 100%;
                 height: 100dvh; max-height: none;
-                border-radius: 0; border: none; box-shadow: none;
+                border-radius: 0; border: none;
+                box-shadow: none;
             }
         }
 
@@ -312,25 +404,40 @@
                 <span class="calorie-goal">Goal: <strong id="dailyGoalDisplay">—</strong> kcal</span>
             </div>
             <div class="calorie-row">
-                <!-- 💧 Liquid Ring -->
+                <!-- 💧 Liquid Glass Ring -->
                 <div class="progress-ring-wrap" id="calorieRingWrap">
                     <svg class="liquid-svg" viewBox="0 0 100 100" aria-hidden="true">
                         <defs>
                             <clipPath id="liquidClip">
                                 <circle cx="50" cy="50" r="44"/>
                             </clipPath>
+                            <linearGradient id="glassBg" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#f8fdff"/>
+                                <stop offset="55%" stop-color="#e6f6ff"/>
+                                <stop offset="100%" stop-color="#d4efff"/>
+                            </linearGradient>
+                            <linearGradient id="glassRim" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="rgba(255,255,255,0.95)"/>
+                                <stop offset="50%" stop-color="rgba(56,189,248,0.55)"/>
+                                <stop offset="100%" stop-color="rgba(255,255,255,0.9)"/>
+                            </linearGradient>
                             <linearGradient id="liquidGradFront" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#38bdf8"/>
-                                <stop offset="100%" stop-color="#0284c7"/>
+                                <stop offset="0%" stop-color="#5cc8ff"/>
+                                <stop offset="55%" stop-color="#0ea5e9"/>
+                                <stop offset="100%" stop-color="#0369a1"/>
                             </linearGradient>
                             <linearGradient id="liquidGradBack" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#7dd3fc"/>
+                                <stop offset="0%" stop-color="#a5e4ff"/>
                                 <stop offset="100%" stop-color="#38bdf8"/>
                             </linearGradient>
                             <linearGradient id="liquidGradGreen" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stop-color="#34d399"/>
                                 <stop offset="100%" stop-color="#059669"/>
                             </linearGradient>
+                            <radialGradient id="innerShadow" cx="50%" cy="50%" r="50%">
+                                <stop offset="78%" stop-color="rgba(0,0,0,0)"/>
+                                <stop offset="100%" stop-color="rgba(0,0,0,0.14)"/>
+                            </radialGradient>
                         </defs>
                         <circle cx="50" cy="50" r="44" class="liquid-bg-circle"/>
                         <g clip-path="url(#liquidClip)">
@@ -343,9 +450,13 @@
                                 <circle class="bubble b2" cx="62" cy="80" r="1.6"/>
                                 <circle class="bubble b3" cx="45" cy="88" r="1.3"/>
                             </g>
+                            <!-- Inner shadow for glass depth -->
+                            <circle cx="50" cy="50" r="44" fill="url(#innerShadow)"/>
                         </g>
-                        <circle cx="50" cy="50" r="44" class="liquid-rim"/>
+                        <circle cx="50" cy="50" r="44" class="liquid-rim liquid-glass-rim"/>
                     </svg>
+                    <!-- Glass shine (top-left reflection) -->
+                    <div class="liquid-shine"></div>
                     <div class="ring-center-text">
                         <span class="ring-percent" id="ringPercent">0%</span>
                         <span class="ring-label-sm">done</span>
@@ -537,7 +648,7 @@
         showToast('⚠️ Please create your diet plan & workout split first!', 'warning');
     }
 
-    // 💧 Ripple helper
+    // Ripple
     function spawnRipple(el, e) {
         const rect = el.getBoundingClientRect();
         const size = Math.max(rect.width, rect.height) * 0.9;
@@ -549,10 +660,9 @@
         ripple.style.left = (cx - rect.left - size / 2) + 'px';
         ripple.style.top  = (cy - rect.top  - size / 2) + 'px';
         el.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 600);
+        setTimeout(() => ripple.remove(), 650);
     }
 
-    // Build checklist ONCE
     function buildChecklistOnce() {
         if (checklistBuilt) return;
         mealChecklist.innerHTML = '';
@@ -600,7 +710,7 @@
     }
 
     // 💧 Liquid progress update
-    function updateProgress() {
+    function updateProgress(instant = false) {
         if (!trackerEnabled) return;
         let consumed = 0;
         cachedMealChecks.forEach(meal => { consumed += (mealTargets[meal] || 0); });
@@ -609,9 +719,17 @@
         remainingCal.textContent = Math.max(dailyTarget - consumed, 0).toLocaleString() + ' kcal remaining';
         ringPercent.textContent = percent + '%';
 
-        // liquid surface: 0% → bottom (y=94), 100% → top (y=0)
         const ty = 94 - (percent / 100) * 94;
-        liquidFillGroup.style.transform = `translateY(${ty}px)`;
+        if (liquidFillGroup) {
+            if (instant) {
+                liquidFillGroup.style.transition = 'none';
+                liquidFillGroup.style.transform = `translateY(${ty}px)`;
+                void liquidFillGroup.offsetHeight;
+                requestAnimationFrame(() => { liquidFillGroup.style.transition = ''; });
+            } else {
+                liquidFillGroup.style.transform = `translateY(${ty}px)`;
+            }
+        }
         calorieRingWrap.classList.toggle('complete', percent >= 100);
     }
 
@@ -884,7 +1002,7 @@
 
         buildChecklistOnce();
         refreshChecklistUI();
-        updateProgress();
+        updateProgress(true);
         updateWaterUI(glasses);
         updateWeight();
         streakCount.textContent = streak;

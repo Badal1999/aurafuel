@@ -394,24 +394,74 @@
     });
 
     // ────────────────── CALORIE INTAKE (fixed) ──────────────────
-    async function loadCalorieIntake() {
+           async function loadCalorieIntake() {
         const last7Days = getLastNDays(7);
+        const start = last7Days[0], end = last7Days[last7Days.length - 1];
         const container = document.getElementById('calorieCard');
 
         try {
-            // 1. Plan targets (mealType → calories)
-            const planRes = await fetch('/api/meals/latest', {
+            // ─── 1. Fetch ALL meals in range (each date has its own plan) ───
+            const rangeRes = await fetch(`/api/meals/range?start=${start}&end=${end}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
-            const planData = planRes.ok ? await planRes.json() : { meals: [] };
-            const planMeals = planData.meals || [];
+            const rangeData = rangeRes.ok ? await rangeRes.json() : { meals: [] };
+            const mealsInRange = rangeData.meals || [];
 
-            const mealTargets = {};
-            planMeals.forEach(m => {
-                if (m.mealType) mealTargets[m.mealType] = m.totalCalories || 0;
+            // Group by date
+            const mealsByDate = {};
+            mealsInRange.forEach(m => {
+                if (!mealsByDate[m.date]) mealsByDate[m.date] = [];
+                mealsByDate[m.date].push(m);
             });
 
-            // 2. Har din ke meal checks (parallel)
+            // ─── 2. Baseline — plan BEFORE range start (fallback) ───
+            let baselineTargets = {};
+            try {
+                const latestRes = await fetch('/api/meals/latest', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (latestRes.ok) {
+                    const latestData = await latestRes.json();
+                    const latestMeals = latestData.meals || [];
+                    // Only use as baseline if it's BEFORE range start
+                    if (latestMeals.length > 0 && latestMeals[0].date < start) {
+                        latestMeals.forEach(m => {
+                            if (m.mealType) baselineTargets[m.mealType] = m.totalCalories || 0;
+                        });
+                        console.log('[Calorie] Baseline from', latestMeals[0].date);
+                    }
+                }
+            } catch (e) { /* ignore */ }
+
+            // ─── 3. Build per-date targets with carry-forward ───
+            // Agar kisi din plan docs nahi hain → previous day ka plan use karo
+            const targetsByDate = {};
+            let lastKnown = { ...baselineTargets };
+
+            for (const date of last7Days) {
+                const dayMeals = mealsByDate[date];
+                if (dayMeals && dayMeals.length > 0) {
+                    // This date has its own plan
+                    const targets = {};
+                    dayMeals.forEach(m => {
+                        if (m.mealType) targets[m.mealType] = m.totalCalories || 0;
+                    });
+                    targetsByDate[date] = targets;
+                    lastKnown = targets;
+                } else {
+                    // No plan for this date → carry forward
+                    targetsByDate[date] = lastKnown;
+                }
+            }
+
+            // Debug logs
+            console.log('[Calorie] Per-date plan targets:');
+            last7Days.forEach(d => {
+                const sum = Object.values(targetsByDate[d] || {}).reduce((s, v) => s + v, 0);
+                console.log(`  ${d}: ${sum} kcal`);
+            });
+
+            // ─── 4. Fetch tracker checks per day ───
             const checksData = await Promise.all(
                 last7Days.map(date =>
                     fetch(`/api/tracker/meal/${date}`, {
@@ -423,14 +473,16 @@
                 )
             );
 
-            // 3. Render
+            // ─── 5. Render — each day uses ITS OWN targets ───
             container.innerHTML = '';
             checksData.forEach(({ date, meals: checkedMeals }) => {
-                const totalCal = checkedMeals.reduce((sum, mt) => sum + (mealTargets[mt] || 0), 0);
+                const dayTargets = targetsByDate[date] || {};
+                const totalCal = checkedMeals.reduce((sum, mt) => sum + (dayTargets[mt] || 0), 0);
                 const dateObj = new Date(date + 'T12:00:00');
                 const dayName = dayNames[dateObj.getDay()];
                 container.innerHTML += `<div class="calorie-day"><span class="calorie-day-name">${dayName} (${date})</span><span class="calorie-day-cal">${totalCal} kcal</span></div>`;
             });
+
         } catch (err) {
             console.error('[Calorie] Failed:', err);
             container.innerHTML = '<div class="empty-note">Could not load calorie data</div>';

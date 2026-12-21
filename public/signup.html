@@ -16,9 +16,8 @@
             --cta: #000000;
             --error: #ef4444;
             --success: #10b981;
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
-            --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.08);
-            --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.12);
+            --water-1: #38bdf8;
+            --water-2: #0284c7;
             --radius-sm: 12px;
             --radius-md: 16px;
             --radius-lg: 20px;
@@ -32,12 +31,16 @@
         }
         body {
             font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #f5f5f5;
+            background:
+                radial-gradient(circle at 20% 10%, rgba(56,189,248,0.08), transparent 40%),
+                radial-gradient(circle at 80% 90%, rgba(249,115,22,0.06), transparent 45%),
+                #eef2f6;
             color: var(--text-primary);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            min-height: 100dvh;
             padding: 16px;
             -webkit-font-smoothing: antialiased;
         }
@@ -45,11 +48,15 @@
             width: 100%;
             max-width: 420px;
             min-height: 720px;
-            background: var(--bg);
+            max-height: calc(100dvh - 32px);
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
             border-radius: var(--radius-xl);
             overflow: hidden;
-            box-shadow: var(--shadow-lg);
-            border: 1px solid var(--border);
+            box-shadow:
+                0 24px 60px rgba(15,23,42,0.18),
+                0 4px 14px rgba(15,23,42,0.08),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.6);
             display: flex;
             flex-direction: column;
             position: relative;
@@ -59,6 +66,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 20px 20px 16px 20px;
+            padding-top: calc(20px + env(safe-area-inset-top, 0px));
         }
         .logo-section {
             display: flex;
@@ -73,13 +81,8 @@
             display: inline-block;
         }
         @keyframes boltPulse {
-            0%,
-            100% {
-                transform: scale(1) rotate(-5deg);
-            }
-            50% {
-                transform: scale(1.12) rotate(-2deg);
-            }
+            0%, 100% { transform: scale(1) rotate(-5deg); }
+            50% { transform: scale(1.12) rotate(-2deg); }
         }
         .logo-text {
             font-size: 19px;
@@ -93,11 +96,16 @@
             color: var(--text-secondary);
         }
         .back-btn {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: var(--radius-full);
-            background: var(--surface);
-            border: 1px solid var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow:
+                0 2px 8px rgba(15,23,42,0.06),
+                inset 0 1px 0 rgba(255,255,255,0.95);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -105,6 +113,10 @@
             font-size: 18px;
             color: var(--text-primary);
             text-decoration: none;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .back-btn:active {
+            transform: scale(0.95);
         }
         .form-section {
             flex: 1;
@@ -129,7 +141,7 @@
             font-weight: 400;
         }
         .form-subtitle a {
-            color: var(--cta);
+            color: var(--water-2);
             text-decoration: none;
             font-weight: 600;
         }
@@ -139,36 +151,51 @@
         }
         .input-label {
             display: block;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11px;
+            font-weight: 700;
             color: var(--text-secondary);
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.9px;
             margin-bottom: 6px;
         }
+        /* 🧊 Liquid Glass Input */
         .input-field {
             width: 100%;
             padding: 13px 14px;
             border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: var(--surface);
+            border: 1px solid rgba(226,232,240,0.9);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 1px 2px rgba(15,23,42,0.04);
             font-size: 15px;
             font-weight: 500;
             color: var(--text-primary);
             outline: none;
             font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
         .input-field:focus {
-            border-color: var(--cta);
-            background: var(--bg);
+            border-color: rgba(56,189,248,0.55);
+            background: #ffffff;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 0 0 3px rgba(56,189,248,0.12),
+                0 4px 12px rgba(56,189,248,0.08);
         }
         .input-field::placeholder {
             color: var(--text-tertiary);
         }
+        .input-field:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
         .input-icon {
             position: absolute;
             right: 14px;
-            top: 36px;
+            top: 37px;
             font-size: 16px;
             color: var(--text-tertiary);
             pointer-events: none;
@@ -184,69 +211,118 @@
         .two-col .input-group {
             flex: 1;
         }
-        .gender-selector {
+
+        /* 🧊 Liquid Glass Chips — Gender / Goal */
+        .gender-selector, .goal-selector {
             display: flex;
             gap: 8px;
         }
-        .gender-option {
+        .gender-option, .goal-option {
             flex: 1;
             padding: 12px 8px;
             border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: var(--surface);
+            border: 1px solid rgba(226,232,240,0.9);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 1px 2px rgba(15,23,42,0.04);
             text-align: center;
             cursor: pointer;
             font-size: 13px;
-            font-weight: 500;
+            font-weight: 600;
             color: var(--text-secondary);
-        }
-        .gender-option.selected {
-            background: var(--cta);
-            color: #fff;
-            border-color: var(--cta);
-        }
-        .goal-selector {
-            display: flex;
-            gap: 8px;
+            transition: all 0.2s ease;
         }
         .goal-option {
-            flex: 1;
-            padding: 12px 6px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: var(--surface);
-            text-align: center;
-            cursor: pointer;
             font-size: 12px;
-            font-weight: 500;
-            color: var(--text-secondary);
+            padding: 12px 6px;
         }
-        .goal-option.selected {
-            background: var(--cta);
-            color: #fff;
-            border-color: var(--cta);
+        .gender-option:hover, .goal-option:hover {
+            border-color: rgba(56,189,248,0.45);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 4px 10px rgba(56,189,248,0.10);
+        }
+        .gender-option.selected, .goal-option.selected {
+            background: linear-gradient(145deg, rgba(224,242,254,0.95) 0%, rgba(186,230,253,0.85) 100%);
+            border-color: rgba(56,189,248,0.6);
+            color: #0c4a6e;
+            font-weight: 700;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 4px 12px rgba(56,189,248,0.18);
         }
         .goal-emoji {
             display: block;
             font-size: 20px;
             margin-bottom: 3px;
         }
+
+        /* 🧊 Liquid Glass — Send OTP */
+        .send-otp-btn {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(224,242,254,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--water-2);
+            border: 1px solid rgba(56,189,248,0.45);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            font-family: inherit;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 2px 6px rgba(14,165,233,0.10);
+            transition: transform 0.1s, box-shadow 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+        .send-otp-btn:hover {
+            border-color: rgba(56,189,248,0.7);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 4px 12px rgba(56,189,248,0.18);
+        }
+        .send-otp-btn:active {
+            transform: scale(0.96);
+        }
+        .send-otp-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Submit — black liquid glass (original CTA jaisa) */
         .submit-btn {
             width: 100%;
             padding: 15px;
             border-radius: var(--radius-full);
             font-size: 15px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
-            background: var(--cta);
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
             color: #fff;
-            border: none;
+            border: 1px solid rgba(255,255,255,0.12);
             margin-top: 8px;
             font-family: inherit;
+            box-shadow:
+                0 8px 20px rgba(15,23,42,0.20),
+                inset 0 1px 0 rgba(255,255,255,0.20);
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+        .submit-btn:hover {
+            box-shadow:
+                0 10px 24px rgba(15,23,42,0.25),
+                inset 0 1px 0 rgba(255,255,255,0.25);
+        }
+        .submit-btn:active {
+            transform: scale(0.98);
         }
         .submit-btn:disabled {
             background: #ccc;
             cursor: not-allowed;
+            box-shadow: none;
         }
         .error-msg {
             font-size: 11px;
@@ -262,7 +338,10 @@
             top: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: var(--success);
+            background: rgba(16,185,129,0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 6px 20px rgba(16,185,129,0.35);
             color: #fff;
             padding: 12px 24px;
             border-radius: var(--radius-full);
@@ -275,6 +354,23 @@
         }
         .toast.show {
             opacity: 1;
+        }
+        /* 📱 Mobile full-screen */
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+                align-items: stretch;
+                background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            }
+            .app-shell {
+                max-width: 100%;
+                width: 100%;
+                min-height: 100dvh;
+                max-height: none;
+                border-radius: 0;
+                border: none;
+                box-shadow: none;
+            }
         }
     </style>
 </head>
@@ -319,13 +415,13 @@
                 <p class="error-msg" id="emailError">Please enter a valid email</p>
             </div>
             <div class="input-group">
-                   <label class="input-label">Verify Email</label>
-                   <div style="display:flex; gap:8px;">
-                   <input type="text" class="input-field" id="otpInput" placeholder="Enter OTP" maxlength="6" style="flex:1;" disabled>
-                   <button type="button" id="sendOtpBtn" style="padding:12px 14px; border-radius:12px; background:var(--cta); color:#fff; border:none; cursor:pointer; font-weight:600;">Send OTP</button>
+                <label class="input-label">Verify Email</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" class="input-field" id="otpInput" placeholder="Enter OTP" maxlength="6" style="flex:1;" disabled>
+                    <button type="button" id="sendOtpBtn" class="send-otp-btn">Send OTP</button>
+                </div>
+                <p class="error-msg" id="otpError">Invalid OTP</p>
             </div>
-    <p class="error-msg" id="otpError">Invalid OTP</p>
-</div>
             <div class="input-group">
                 <label class="input-label">Password</label>
                 <input type="password" class="input-field" id="password" placeholder="Min. 6 characters" autocomplete="new-password">
@@ -391,50 +487,46 @@
         emailInput.addEventListener('input', () => emailError.classList.remove('show'));
         passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
 
-         document.getElementById('sendOtpBtn').addEventListener('click', async () => {
-             const email = emailInput.value.trim();
-          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById('sendOtpBtn').addEventListener('click', async () => {
+            const email = emailInput.value.trim();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
                 showToast('Please enter a valid email first', false);
-                      return;
-             }
-                  try {
-                       const res = await fetch('/api/auth/send-otp', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email })
-                    });
-        const data = await res.json();
-        if (res.ok) {
-            showToast('✅ OTP sent to your email', true);
-            otpSent = true;
-            document.getElementById('otpInput').disabled = false;
-            document.getElementById('otpInput').focus();
-            document.getElementById('sendOtpBtn').textContent = 'Resend OTP';
-        } else {
-            showToast(data.message || 'Failed to send OTP', false);
-        }
-    } catch (err) {
-        showToast('Error sending OTP', false);
-    }
-});
+                return;
+            }
+            try {
+                const res = await fetch('/api/auth/send-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast('✅ OTP sent to your email', true);
+                    otpSent = true;
+                    document.getElementById('otpInput').disabled = false;
+                    document.getElementById('otpInput').focus();
+                    document.getElementById('sendOtpBtn').textContent = 'Resend OTP';
+                } else {
+                    showToast(data.message || 'Failed to send OTP', false);
+                }
+            } catch (err) {
+                showToast('Error sending OTP', false);
+            }
+        });
 
         function showToast(msg, ok = true) {
             toast.textContent = msg;
-            toast.style.background = ok ? 'var(--success)' : 'var(--error)';
+            toast.style.background = ok ? 'rgba(16,185,129,0.95)' : 'rgba(239,68,68,0.95)';
             toast.classList.add('show');
             setTimeout(() => toast.classList.remove('show'), 2500);
         }
 
         function validateForm() {
             let valid = true;
-            if (fullNameInput.value.trim().length < 2) { nameError.classList.add('show');
-                valid = false; }
-            if (mobileInput.value.replace(/\D/g, '').length !== 10) { mobileError.classList.add('show');
-                valid = false; }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) { emailError.classList.add('show');
-                valid = false; }
-            if (passwordInput.value.length < 6) { passwordError.classList.add('show');
-                valid = false; }
+            if (fullNameInput.value.trim().length < 2) { nameError.classList.add('show'); valid = false; }
+            if (mobileInput.value.replace(/\D/g, '').length !== 10) { mobileError.classList.add('show'); valid = false; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) { emailError.classList.add('show'); valid = false; }
+            if (passwordInput.value.length < 6) { passwordError.classList.add('show'); valid = false; }
             return valid;
         }
 
@@ -450,57 +542,55 @@
                 return;
             }
 
-            // ---- OTP validation (submitBtn ke andar) ----
-if (!otpSent) {
-    showToast('Please verify your email with OTP first', false);
-    submitBtn.disabled = false;
-    submitBtn.textContent = '⚡ Create Account';
-    return;
-}
+            if (!otpSent) {
+                showToast('Please verify your email with OTP first', false);
+                submitBtn.disabled = false;
+                submitBtn.textContent = '⚡ Create Account';
+                return;
+            }
 
-const otp = document.getElementById('otpInput').value.trim();
-if (otp.length !== 6) {
-    document.getElementById('otpError').classList.add('show');
-    submitBtn.disabled = false;
-    submitBtn.textContent = '⚡ Create Account';
-    return;
-}
+            const otp = document.getElementById('otpInput').value.trim();
+            if (otp.length !== 6) {
+                document.getElementById('otpError').classList.add('show');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '⚡ Create Account';
+                return;
+            }
 
-           const userData = {
-    fullName: fullNameInput.value.trim(),
-    gender: selectedGender,
-    mobile: '+91 ' + mobileInput.value.replace(/\D/g, ''),
-    email: emailInput.value.trim().toLowerCase(),
-    password: passwordInput.value,
-    goal: selectedGoal,
-    otp: otp   // <-- ye add kiya
-};
+            const userData = {
+                fullName: fullNameInput.value.trim(),
+                gender: selectedGender,
+                mobile: '+91 ' + mobileInput.value.replace(/\D/g, ''),
+                email: emailInput.value.trim().toLowerCase(),
+                password: passwordInput.value,
+                goal: selectedGoal,
+                otp: otp
+            };
 
-            // ✅ API CALL TO BACKEND
             fetch('/api/auth/signup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(userData)
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.token) {
-                        localStorage.setItem('aurafuel_token', data.token);
-                        localStorage.setItem('aurafuel_currentUser', JSON.stringify(data.user));
-                        showToast('✅ Account Created! Redirecting...', true);
-                        setTimeout(() => { window.location.href = 'onboarding.html'; }, 1500);
-                    } else {
-                        showToast(data.message || 'Registration failed', false);
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = '⚡ Create Account';
-                    }
-                })
-                .catch(err => {
-                    console.error('Error:', err);
-                    showToast('Server error. Try again.', false);
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userData)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.token) {
+                    localStorage.setItem('aurafuel_token', data.token);
+                    localStorage.setItem('aurafuel_currentUser', JSON.stringify(data.user));
+                    showToast('✅ Account Created! Redirecting...', true);
+                    setTimeout(() => { window.location.href = 'onboarding.html'; }, 1500);
+                } else {
+                    showToast(data.message || 'Registration failed', false);
                     submitBtn.disabled = false;
                     submitBtn.textContent = '⚡ Create Account';
-                });
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                showToast('Server error. Try again.', false);
+                submitBtn.disabled = false;
+                submitBtn.textContent = '⚡ Create Account';
+            });
         });
     </script>
 </body>

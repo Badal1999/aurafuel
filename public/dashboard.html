@@ -642,10 +642,30 @@
         return data.streak || 0;
     }
 
-    function showSetupBanner() {
+       function showSetupBanner(missing = 'both') {
+        const configs = {
+            both: {
+                text: '⚠️ Please create your diet plan & workout split to start tracking.',
+                toast: '⚠️ Please create your diet plan & workout split first!',
+                url: 'onboarding.html'
+            },
+            diet: {
+                text: '⚠️ Please create your diet plan to start tracking.',
+                toast: '⚠️ Please create your diet plan first!',
+                url: 'onboarding.html'
+            },
+            exercise: {
+                text: '🏋️ Please create your workout split to start tracking.',
+                toast: '🏋️ Please create your workout split first!',
+                url: 'exercise-plan.html'
+            }
+        };
+        const cfg = configs[missing] || configs.both;
+
         setupBanner.style.display = 'flex';
-        setupBanner.onclick = () => window.location.href = 'onboarding.html';
-        showToast('⚠️ Please create your diet plan & workout split first!', 'warning');
+        setupBanner.textContent = cfg.text;
+        setupBanner.onclick = () => window.location.href = cfg.url;
+        showToast(cfg.toast, 'warning');
     }
 
     // Ripple
@@ -961,7 +981,8 @@
 
     // INIT — single Promise.all
     (async () => {
-        const [mealsLatest, exerciseLatest, mealChecks, exerciseChecked, glasses, streak] = await Promise.all([
+                const [mealsToday, mealsLatest, exerciseLatest, mealChecks, exerciseChecked, glasses, streak] = await Promise.all([
+            fetch('/api/meals/today',     { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()).catch(() => ({ meals: [] })),
             fetch('/api/meals/latest',    { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()).catch(() => ({ meals: [] })),
             fetch('/api/exercise/latest', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()).catch(() => ({})),
             fetchMealChecks().catch(() => []),
@@ -970,7 +991,10 @@
             fetchStreak().catch(() => 0)
         ]);
 
-        const meals = mealsLatest.meals || [];
+        // 🆕 Prefer TODAY's meals; fallback to previous day's plan (for old users)
+        const meals = (mealsToday.meals && mealsToday.meals.length === 5)
+            ? mealsToday.meals
+            : (mealsLatest.meals || []);
         meals.forEach(meal => {
             if (mealTargets.hasOwnProperty(meal.mealType)) {
                 mealTargets[meal.mealType] = meal.totalCalories || 0;
@@ -993,8 +1017,14 @@
         const hasExercise = !!exerciseLatest.exercise;
         trackerEnabled = hasMeals && hasExercise;
 
-        if (!trackerEnabled) showSetupBanner();
-        else                 setupBanner.style.display = 'none';
+        if (!trackerEnabled) {
+            // 🆕 Correct message + correct redirect
+            if (!hasMeals && !hasExercise)      showSetupBanner('both');
+            else if (!hasMeals)                 showSetupBanner('diet');
+            else if (!hasExercise)              showSetupBanner('exercise');
+        } else {
+            setupBanner.style.display = 'none';
+        }
 
         cachedMealChecks = mealChecks;
         cachedExerciseChecked = exerciseChecked;

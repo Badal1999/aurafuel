@@ -43,6 +43,8 @@ const userSchema = new mongoose.Schema({
         default: 'maintenance'
     },
     weight:        { type: Number },
+    height:        { type: Number, default: null },          
+    activityLevel: { type: String, default: 'moderate' },
     initialWeight: { type: Number, default: null },   // 🆕 onboarding weight = start weight
 }, {
     timestamps: true

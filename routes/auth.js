@@ -305,15 +305,16 @@ router.get('/me', auth, async (req, res) => {
 // ✅ Update profile
 router.put('/me', auth, async (req, res) => {
     try {
-        const { goal, age, weight } = req.body;
+        const { goal, age, weight, height, activityLevel } = req.body;
         const updateFields = {};
         if (goal) updateFields.goal = goal;
         if (age !== undefined) updateFields.age = age;
+        if (height !== undefined) updateFields.height = height;
+        if (activityLevel) updateFields.activityLevel = activityLevel;
 
         if (weight !== undefined) {
             updateFields.weight = weight;
-
-            // 🆕 Pehli baar onboarding weight → yahi "start weight" ban jayega
+            // 🆕 Pehli baar onboarding weight → initialWeight (start weight) set
             const existing = await User.findById(req.user._id).select('initialWeight');
             if (existing && !existing.initialWeight) {
                 updateFields.initialWeight = weight;

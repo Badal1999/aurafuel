@@ -16,9 +16,8 @@
             --cta: #000000;
             --error: #ef4444;
             --success: #10b981;
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
-            --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.08);
-            --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.12);
+            --water-1: #38bdf8;
+            --water-2: #0284c7;
             --radius-sm: 12px;
             --radius-md: 16px;
             --radius-lg: 20px;
@@ -32,12 +31,16 @@
         }
         body {
             font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #f5f5f5;
+            background:
+                radial-gradient(circle at 20% 10%, rgba(56,189,248,0.08), transparent 40%),
+                radial-gradient(circle at 80% 90%, rgba(249,115,22,0.06), transparent 45%),
+                #eef2f6;
             color: var(--text-primary);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            min-height: 100dvh;
             padding: 16px;
             -webkit-font-smoothing: antialiased;
         }
@@ -45,11 +48,15 @@
             width: 100%;
             max-width: 420px;
             min-height: 640px;
-            background: var(--bg);
+            max-height: calc(100dvh - 32px);
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
             border-radius: var(--radius-xl);
             overflow: hidden;
-            box-shadow: var(--shadow-lg);
-            border: 1px solid var(--border);
+            box-shadow:
+                0 24px 60px rgba(15,23,42,0.18),
+                0 4px 14px rgba(15,23,42,0.08),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.6);
             display: flex;
             flex-direction: column;
         }
@@ -58,6 +65,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 20px 20px 16px 20px;
+            padding-top: calc(20px + env(safe-area-inset-top, 0px));
         }
         .logo-section {
             display: flex;
@@ -80,17 +88,23 @@
             font-weight: 700;
             color: var(--text-primary);
             letter-spacing: -0.4px;
+            line-height: 1;
         }
         .logo-text .thin {
             font-weight: 300;
             color: var(--text-secondary);
         }
         .back-btn {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: var(--radius-full);
-            background: var(--surface);
-            border: 1px solid var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow:
+                0 2px 8px rgba(15,23,42,0.06),
+                inset 0 1px 0 rgba(255,255,255,0.95);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -98,7 +112,9 @@
             font-size: 18px;
             color: var(--text-primary);
             text-decoration: none;
+            transition: transform 0.1s;
         }
+        .back-btn:active { transform: scale(0.95); }
         .form-section {
             flex: 1;
             display: flex;
@@ -106,7 +122,7 @@
             padding: 20px 24px 30px 24px;
         }
         .form-header {
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
         .form-title {
             font-size: 26px;
@@ -120,63 +136,91 @@
             color: var(--text-secondary);
         }
         .form-subtitle a {
-            color: var(--cta);
+            color: var(--water-2);
             text-decoration: none;
             font-weight: 600;
         }
+
+        /* 🧊 Liquid Glass Tabs (Email / Mobile) */
         .login-tabs {
             display: flex;
-            background: var(--surface);
-            border-radius: var(--radius-full);
-            padding: 4px;
-            margin-bottom: 24px;
-            border: 1px solid var(--border);
+            gap: 8px;
+            margin-bottom: 22px;
         }
         .tab-btn {
             flex: 1;
-            padding: 10px;
-            border-radius: var(--radius-full);
+            padding: 12px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(226,232,240,0.9);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 1px 2px rgba(15,23,42,0.04);
             text-align: center;
             cursor: pointer;
             font-size: 13px;
             font-weight: 600;
             color: var(--text-secondary);
-            border: none;
-            background: transparent;
+            border: 1px solid rgba(226,232,240,0.9);
+            transition: all 0.2s ease;
             font-family: inherit;
         }
-        .tab-btn.active {
-            background: var(--cta);
-            color: #fff;
+        .tab-btn:hover {
+            border-color: rgba(56,189,248,0.45);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 4px 10px rgba(56,189,248,0.10);
         }
+        .tab-btn.active {
+            background: linear-gradient(145deg, rgba(224,242,254,0.95) 0%, rgba(186,230,253,0.85) 100%);
+            border-color: rgba(56,189,248,0.6);
+            color: #0c4a6e;
+            font-weight: 700;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 4px 12px rgba(56,189,248,0.18);
+        }
+
         .input-group {
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             position: relative;
         }
         .input-label {
             display: block;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11px;
+            font-weight: 700;
             color: var(--text-secondary);
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.9px;
             margin-bottom: 6px;
         }
         .input-field {
             width: 100%;
-            padding: 14px 16px;
+            padding: 13px 14px;
             border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: var(--surface);
+            border: 1px solid rgba(226,232,240,0.9);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 1px 2px rgba(15,23,42,0.04);
             font-size: 15px;
             font-weight: 500;
             color: var(--text-primary);
             outline: none;
             font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
         .input-field:focus {
-            border-color: var(--cta);
-            background: var(--bg);
+            border-color: rgba(56,189,248,0.55);
+            background: #ffffff;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 0 0 3px rgba(56,189,248,0.12),
+                0 4px 12px rgba(56,189,248,0.08);
         }
         .input-field::placeholder {
             color: var(--text-tertiary);
@@ -184,7 +228,7 @@
         .input-icon {
             position: absolute;
             right: 14px;
-            top: 38px;
+            top: 37px;
             font-size: 16px;
             color: var(--text-tertiary);
             pointer-events: none;
@@ -193,6 +237,14 @@
             pointer-events: auto;
             cursor: pointer;
         }
+        .error-msg {
+            font-size: 11px;
+            color: var(--error);
+            margin-top: 4px;
+            display: none;
+        }
+        .error-msg.show { display: block; }
+
         .row-between {
             display: flex;
             justify-content: space-between;
@@ -215,35 +267,55 @@
         }
         .forgot-link {
             font-size: 13px;
-            color: var(--text-secondary);
+            color: var(--water-2);
             text-decoration: none;
             cursor: pointer;
+            font-weight: 600;
         }
         .forgot-link:hover {
-            color: var(--cta);
+            text-decoration: underline;
         }
+
+        /* Submit button — black liquid glass */
         .submit-btn {
             width: 100%;
             padding: 15px;
             border-radius: var(--radius-full);
             font-size: 15px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
-            background: var(--cta);
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
             color: #fff;
-            border: none;
+            border: 1px solid rgba(255,255,255,0.12);
             font-family: inherit;
+            box-shadow:
+                0 8px 20px rgba(15,23,42,0.20),
+                inset 0 1px 0 rgba(255,255,255,0.20);
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+        .submit-btn:hover {
+            box-shadow:
+                0 10px 24px rgba(15,23,42,0.25),
+                inset 0 1px 0 rgba(255,255,255,0.25);
+        }
+        .submit-btn:active {
+            transform: scale(0.98);
         }
         .submit-btn:disabled {
             background: #ccc;
             cursor: not-allowed;
+            box-shadow: none;
         }
+
         .toast {
             position: fixed;
             top: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: var(--error);
+            background: rgba(239,68,68,0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 6px 20px rgba(239,68,68,0.35);
             color: #fff;
             padding: 12px 24px;
             border-radius: var(--radius-full);
@@ -254,12 +326,13 @@
             transition: opacity 0.3s;
             pointer-events: none;
         }
-        .toast.show {
-            opacity: 1;
-        }
+        .toast.show { opacity: 1; }
         .toast.success {
-            background: var(--success);
+            background: rgba(16,185,129,0.95);
+            box-shadow: 0 6px 20px rgba(16,185,129,0.35);
         }
+
+        /* Entrance animations */
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
@@ -271,6 +344,24 @@
         .delay-2 { animation-delay: 0.2s; opacity: 0; }
         .delay-3 { animation-delay: 0.3s; opacity: 0; }
         .delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+        /* 📱 Mobile full-screen */
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+                align-items: stretch;
+                background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            }
+            .app-shell {
+                max-width: 100%;
+                width: 100%;
+                min-height: 100dvh;
+                max-height: none;
+                border-radius: 0;
+                border: none;
+                box-shadow: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -333,9 +424,12 @@
             const toast = document.getElementById('toast');
 
             let activeTab = 'email';
+            let lockoutTimer = null;
+            let lockoutUntil = 0;
 
             tabBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
+                    if (lockoutTimer) return;   // lockout ke dauraan tab switch block
                     tabBtns.forEach(b => b.classList.remove('active'));
                     this.classList.add('active');
                     activeTab = this.dataset.tab;
@@ -353,7 +447,7 @@
                 });
             });
 
-            // ✅ FIXED: strip prefix before counting digits
+            // FIXED: strip prefix before counting digits
             mobileInput.addEventListener('input', function() {
                 let raw = this.value;
                 if (raw.startsWith('+91')) raw = raw.slice(3).trimStart();
@@ -378,6 +472,33 @@
                 setTimeout(() => toast.classList.remove('show'), 2500);
             }
 
+            function startLockout(retryAfterSec) {
+                lockoutUntil = Date.now() + retryAfterSec * 1000;
+                passwordInput.disabled = true;
+                emailInput.disabled = true;
+                mobileInput.disabled = true;
+                submitBtn.disabled = true;
+
+                updateLockoutUI();
+                if (lockoutTimer) clearInterval(lockoutTimer);
+                lockoutTimer = setInterval(updateLockoutUI, 1000);
+            }
+
+            function updateLockoutUI() {
+                const remaining = Math.ceil((lockoutUntil - Date.now()) / 1000);
+                if (remaining <= 0) {
+                    clearInterval(lockoutTimer);
+                    lockoutTimer = null;
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '⚡ Log In';
+                    passwordInput.disabled = false;
+                    emailInput.disabled = false;
+                    mobileInput.disabled = false;
+                    return;
+                }
+                submitBtn.textContent = `🔒 Try again in ${remaining}s`;
+            }
+
             function validateForm() {
                 let isValid = true;
                 if (activeTab === 'email') {
@@ -386,7 +507,7 @@
                         isValid = false;
                     }
                 } else {
-                    // ✅ FIXED: strip prefix before counting
+                    // FIXED: strip prefix before counting
                     let mobileDigits = mobileInput.value;
                     if (mobileDigits.startsWith('+91')) mobileDigits = mobileDigits.slice(3).trimStart();
                     mobileDigits = mobileDigits.replace(/\D/g, '');
@@ -421,38 +542,61 @@
                 const rememberMe = document.getElementById('rememberMe').checked;
 
                 fetch('/api/auth/login', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ credential, password })
-                    })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.token) {
-                            const storage = rememberMe ? localStorage : sessionStorage;
-                            storage.setItem('aurafuel_token', data.token);
-                            storage.setItem('aurafuel_currentUser', JSON.stringify(data.user));
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ credential, password })
+                })
+                .then(async res => {
+                    const data = await res.json();
+                    return { status: res.status, data };
+                })
+                .then(({ status, data }) => {
+                    // ✅ Success
+                    if (data.token) {
+                        const storage = rememberMe ? localStorage : sessionStorage;
+                        storage.setItem('aurafuel_token', data.token);
+                        storage.setItem('aurafuel_currentUser', JSON.stringify(data.user));
+                        showToast('✅ Welcome back, ' + data.user.fullName.split(' ')[0] + '!', true);
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 1200);
+                        return;
+                    }
 
-                            showToast('✅ Welcome back, ' + data.user.fullName.split(' ')[0] + '!', true);
+                    // 🔒 Locked out
+                    if (status === 429 || data.locked) {
+                        const retry = data.retryAfter || 60;
+                        startLockout(retry);
+                        showToast(`🔒 ${data.message || 'Too many attempts. Try again in ' + retry + 's'}`, false);
+                        return;
+                    }
 
-                            setTimeout(() => {
-                                window.location.href = 'dashboard.html';
-                            }, 1200);
-                        } else {
-                            showToast(data.message || '❌ Invalid credentials', false);
-                            submitBtn.disabled = false;
-                            submitBtn.textContent = '⚡ Log In';
-                        }
-                    })
-                    .catch(err => {
-                        console.error('Error:', err);
-                        showToast('❌ Server error. Try again.', false);
+                    // ❌ Wrong password
+                    if (status === 401 || status === 400) {
                         submitBtn.disabled = false;
                         submitBtn.textContent = '⚡ Log In';
-                    });
-            });
+                        const left = data.attemptsRemaining;
+                        if (left != null) {
+                            const word = left === 1 ? 'attempt' : 'attempts';
+                            showToast(`❌ Wrong password. ${left} ${word} left before lockout.`, false);
+                        } else {
+                            showToast(data.message || '❌ Invalid credentials', false);
+                        }
+                        return;
+                    }
 
-            // ✅ FIXED: Dead listener removed — link has real href, so it navigates naturally
-            // (Removing the broken listener also fixes Enter-to-submit below)
+                    // Other error
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '⚡ Log In';
+                    showToast(data.message || '❌ Login failed', false);
+                })
+                .catch(err => {
+                    console.error('Error:', err);
+                    showToast('❌ Server error. Try again.', false);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '⚡ Log In';
+                });
+            });
 
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' && document.activeElement && document.activeElement.closest('.app-shell')) {

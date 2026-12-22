@@ -457,6 +457,7 @@
         let selectedGender = 'female';
         let selectedGoal = 'weight_loss';
         let otpSent = false;
+        let cooldownTimer = null;
 
         document.querySelectorAll('#genderSelector .gender-option').forEach(o => o.addEventListener('click', function() {
             document.querySelectorAll('#genderSelector .gender-option').forEach(x => x.classList.remove('selected'));
@@ -487,12 +488,17 @@
         emailInput.addEventListener('input', () => emailError.classList.remove('show'));
         passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
 
-        document.getElementById('sendOtpBtn').addEventListener('click', async () => {
+              document.getElementById('sendOtpBtn').addEventListener('click', async () => {
             const email = emailInput.value.trim();
             if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
                 showToast('Please enter a valid email first', false);
                 return;
             }
+
+            const btn = document.getElementById('sendOtpBtn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+
             try {
                 const res = await fetch('/api/auth/send-otp', {
                     method: 'POST',
@@ -500,19 +506,59 @@
                     body: JSON.stringify({ email })
                 });
                 const data = await res.json();
+
                 if (res.ok) {
                     showToast('✅ OTP sent to your email', true);
                     otpSent = true;
                     document.getElementById('otpInput').disabled = false;
                     document.getElementById('otpInput').focus();
-                    document.getElementById('sendOtpBtn').textContent = 'Resend OTP';
+                    startCooldown(data.cooldownSec || 60);
+                } else if (res.status === 429) {
+                    // Rate limited
+                    showToast(data.message || 'Too many requests', false);
+                    startCooldown(data.retryAfter || 60);
                 } else {
                     showToast(data.message || 'Failed to send OTP', false);
+                    btn.disabled = false;
+                    btn.textContent = 'Send OTP';
                 }
             } catch (err) {
                 showToast('Error sending OTP', false);
+                btn.disabled = false;
+                btn.textContent = 'Send OTP';
             }
         });
+
+        // 🆕 Cooldown timer
+        function startCooldown(seconds) {
+            const btn = document.getElementById('sendOtpBtn');
+            btn.disabled = true;
+
+            if (cooldownTimer) clearInterval(cooldownTimer);
+
+            let remaining = seconds;
+
+            const updateText = () => {
+                if (remaining <= 0) {
+                    clearInterval(cooldownTimer);
+                    cooldownTimer = null;
+                    btn.disabled = false;
+                    btn.textContent = 'Resend OTP';
+                    return;
+                }
+                const m = Math.floor(remaining / 60);
+                const s = remaining % 60;
+                btn.textContent = m > 0
+                    ? `Wait ${m}:${String(s).padStart(2, '0')}`
+                    : `Wait ${remaining}s`;
+            };
+
+            updateText();
+            cooldownTimer = setInterval(() => {
+                remaining--;
+                updateText();
+            }, 1000);
+        }
 
         function showToast(msg, ok = true) {
             toast.textContent = msg;

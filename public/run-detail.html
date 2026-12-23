@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>⚡ auraFuel · Run Details</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Run detail page: map, splits and charts for one recorded run. -->
     <style>
         :root {
             --bg: #ffffff;
@@ -331,7 +332,7 @@
         return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
-        // ─── Haversine (chart ke liye) ───
+        // ─── Haversine (for the chart) ───
     function haversine(lat1, lon1, lat2, lon2) {
         const R = 6371;
         const toRad = d => d * Math.PI / 180;

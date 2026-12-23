@@ -109,8 +109,8 @@ async function callGroq(prompt, model = GROQ_MODEL) {
                     { role: 'system', content: 'You are a nutritionist. Return ONLY valid JSON. No explanation, no markdown.' },
                     { role: 'user', content: prompt }
                 ],
-                // ❌ response_format removed — reasoning model ke saath 400 deta tha
-                // ✅ reasoning_effort low → thinking tokens kam, JSON ke liye jagah
+                // ❌ response_format removed — it returned 400 with the reasoning model
+                // ✅ reasoning_effort low → fewer thinking tokens, more room for the JSON
                 reasoning_effort: 'low',
                 temperature: 0.4,
                 max_tokens: 4000

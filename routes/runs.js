@@ -1,3 +1,4 @@
+// Run routes: create a run and list runs (route data is omitted from lists).
 const express = require('express');
 const router = express.Router();
 const Run = require('../models/Run');
@@ -44,7 +45,7 @@ router.get('/today', auth, async (req, res) => {
     try {
         const today = new Date().toISOString().split('T')[0];
         const runs = await Run.find({ userId: req.user._id, date: today })
-            .select('-route')   // 🆕 route exclude (list ke liye heavy hai)
+            .select('-route')   // 🆕 exclude the route (it is heavy for a list)
             .sort({ createdAt: -1 });
         res.json({ runs });
     } catch (err) {

@@ -1,3 +1,4 @@
+// AuraFuelServ server: Express app, API routes and static frontend.
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');

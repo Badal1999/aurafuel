@@ -84,7 +84,7 @@ Object.values(FOOD_DB).forEach(items => {
 });
 
 // ─── Special serving rules ───
-// LLM prompt + validator ke liye
+// For the LLM prompt and validator
 const SERVING_RULES = {
     'banana shake': {
         minGrams: 200,

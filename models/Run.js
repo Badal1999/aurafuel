@@ -1,3 +1,4 @@
+// Run model: one recorded run per document (summary, route and elevation).
 const mongoose = require('mongoose');
 
 const runSchema = new mongoose.Schema({
@@ -11,7 +12,7 @@ const runSchema = new mongoose.Schema({
     startTime: { type: Date },
     endTime:   { type: Date },
 
-    // 🆕 Route data (map + chart ke liye)
+    // 🆕 Route data (for the map and chart)
     route: [{
         lat: Number,
         lon: Number,

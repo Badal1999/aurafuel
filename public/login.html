@@ -429,7 +429,7 @@
 
             tabBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
-                    if (lockoutTimer) return;   // lockout ke dauraan tab switch block
+                    if (lockoutTimer) return;   // block tab switching during lockout
                     tabBtns.forEach(b => b.classList.remove('active'));
                     this.classList.add('active');
                     activeTab = this.dataset.tab;

@@ -57,12 +57,36 @@
             position: relative; z-index: 100;
         }
         .header-left { display: flex; align-items: center; gap: 10px; }
-        .avatar-circle {
+               .avatar-circle {
             width: 42px; height: 42px; border-radius: 50%;
             background: linear-gradient(135deg, #1a1a1a, #333);
-            color: #fff; display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 18px; cursor: pointer;
+            color: #fff; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 4px;
+            cursor: pointer;
             box-shadow: 0 4px 12px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.25);
+            transition: transform 0.15s;
+        }
+        .avatar-circle:active { transform: scale(0.95); }
+
+        .hamburger-line {
+            display: block;
+            width: 18px; height: 2px;
+            background: #fff;
+            border-radius: 2px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+            transform-origin: center;
+        }
+
+        /* OPEN state → X */
+        .avatar-circle.open .hamburger-line:nth-child(1) {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .avatar-circle.open .hamburger-line:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+        .avatar-circle.open .hamburger-line:nth-child(3) {
+            transform: translateY(-6px) rotate(-45deg);
         }
         .greeting-text .greeting {
             font-size: 12px; color: var(--text-secondary); font-weight: 500;
@@ -376,7 +400,11 @@
 <div class="app-shell">
     <header class="header">
         <div class="header-left">
-            <div class="avatar-circle" id="avatarLetter">P</div>
+             <div class="avatar-circle" id="avatarLetter" role="button" aria-label="Menu">
+                       <span class="hamburger-line"></span>
+                       <span class="hamburger-line"></span>
+                       <span class="hamburger-line"></span>
+            </div>
             <div class="greeting-text">
                 <div class="greeting" id="greetingTime">Good Morning</div>
                 <div class="name" id="userNameDisplay">Priya</div>
@@ -556,7 +584,6 @@
 
     // User info
     const firstName = currentUser.fullName?.split(' ')[0] || 'User';
-    avatarLetter.textContent = firstName.charAt(0).toUpperCase();
     userNameDisplay.textContent = firstName;
     const hour = new Date().getHours();
     if (hour < 12) greetingTime.textContent = 'Good Morning ☀️';
@@ -960,8 +987,15 @@
     });
 
     // Dropdown
-    avatarLetter.addEventListener('click', (e) => { e.stopPropagation(); dropdownMenu.classList.toggle('show'); });
-    document.addEventListener('click', () => dropdownMenu.classList.remove('show'));
+       avatarLetter.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdownMenu.classList.toggle('show');
+        avatarLetter.classList.toggle('open', isOpen);
+    });
+    document.addEventListener('click', () => {
+        dropdownMenu.classList.remove('show');
+        avatarLetter.classList.remove('open');
+    });
     document.getElementById('dropdownViewDiet').addEventListener('click', () => window.location.href = 'onboarding.html');
     document.getElementById('dropdownViewSplit').addEventListener('click', () => window.location.href = 'exercise-plan.html');
     document.getElementById('dropdownViewRun').addEventListener('click', () => window.location.href = 'run.html');

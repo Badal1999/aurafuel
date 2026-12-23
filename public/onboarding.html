@@ -6,6 +6,7 @@
     <title>⚡ auraFuel · Onboarding</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="manifest" href="/manifest.json">
+    <!-- Onboarding page: collect the goal and body details, then save them via the API. -->
     <style>
         :root {
             --bg: #ffffff; --surface: #fafafa; --border: #e5e5e5;
@@ -553,7 +554,7 @@
             document.getElementById('generateBtn').addEventListener('click', () => {
                 if (fromNewPlan) {
                     // fromNewPlan — Slide 2 pe "Next: Choose Goal" → Slide 1 (Goal)
-                    // Pehle body details validate karo
+                    // First, validate the body details
                     const age = parseInt(document.getElementById('ageInput').value);
                     const weight = parseInt(document.getElementById('weightInput').value);
                     const height = parseInt(document.getElementById('heightInput').value);

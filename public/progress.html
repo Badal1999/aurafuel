@@ -17,9 +17,9 @@
             --success: #10b981;
             --warning: #f59e0b;
             --error: #ef4444;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
-            --shadow-md: 0 6px 16px rgba(0,0,0,0.08);
-            --shadow-lg: 0 12px 28px rgba(0,0,0,0.12);
+            --water-1: #38bdf8;
+            --water-2: #000;
+            --orange: #f97316;
             --radius-sm: 12px;
             --radius-md: 16px;
             --radius-lg: 20px;
@@ -29,110 +29,254 @@
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
             font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #f5f5f5;
+            background:
+                radial-gradient(circle at 15% 5%, rgba(125,211,252,0.28), transparent 45%),
+                radial-gradient(circle at 85% 95%, rgba(253,186,116,0.28), transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95), rgba(238,242,247,0.95) 60%),
+                #eef2f6;
             color: var(--text-primary);
             display: flex; justify-content: center; align-items: center;
-            min-height: 100vh; padding: 16px;
+            min-height: 100vh; min-height: 100dvh; padding: 16px;
             -webkit-font-smoothing: antialiased;
         }
         .app-shell {
             width: 100%; max-width: 420px; height: 720px;
-            background: var(--bg); border-radius: var(--radius-xl);
-            overflow: hidden; box-shadow: var(--shadow-lg);
-            border: 1px solid var(--border); display: flex; flex-direction: column;
+            max-height: calc(100dvh - 32px);
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow:
+                0 24px 60px rgba(15,23,42,0.18),
+                0 4px 14px rgba(15,23,42,0.08),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.6);
+            display: flex; flex-direction: column;
+            position: relative;
         }
         .header {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 18px 20px 14px 20px; flex-shrink: 0;
+            padding: 18px 20px 14px 20px;
+            padding-top: calc(18px + env(safe-area-inset-top, 0px));
+            flex-shrink: 0;
         }
         .back-btn {
-            width: 34px; height: 34px; border-radius: 50%; background: var(--surface);
-            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow:
+                0 2px 8px rgba(15,23,42,0.06),
+                inset 0 1px 0 rgba(255,255,255,0.95);
+            display: flex; align-items: center; justify-content: center;
             cursor: pointer; font-size: 16px; text-decoration: none; color: var(--text-primary);
+            transition: transform 0.1s;
         }
+        .back-btn:active { transform: scale(0.95); }
         .page-title { font-size: 17px; font-weight: 700; }
-        .header-spacer { width: 34px; }
+        .header-spacer { width: 38px; }
 
         .main-content { flex: 1; overflow-y: auto; padding: 10px 18px 20px 18px; }
 
-        .section-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .section-title {
+            font-size: 13px; font-weight: 800;
+            margin-bottom: 10px;
+            display: flex; align-items: center; gap: 6px;
+            color: var(--text-primary);
+            letter-spacing: -0.1px;
+        }
 
+        /* 🧊 Glass Card */
         .card {
-            background: var(--surface); border: 1px solid var(--border);
-            border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px;
+            position: relative;
+            background: linear-gradient(145deg, rgba(255,255,255,0.97) 0%, rgba(248,250,252,0.92) 100%);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255,255,255,0.95);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 16px;
+            box-shadow:
+                0 6px 20px rgba(15,23,42,0.07),
+                0 2px 6px rgba(15,23,42,0.04),
+                inset 0 1px 0 rgba(255,255,255,0.95);
         }
+        /* Glass shine (top-left reflection) */
+        .card::before {
+            content: ''; position: absolute; top: -40%; left: -20%;
+            width: 70%; height: 120%;
+            background: radial-gradient(ellipse, rgba(255,255,255,0.55), transparent 70%);
+            pointer-events: none; transform: rotate(-20deg);
+            border-radius: inherit;
+        }
+        .card > * { position: relative; z-index: 1; }
 
-        .chart-container { display: flex; gap: 4px; align-items: flex-end; height: 100px; padding-top: 16px; }
-        .chart-bar {
-            flex: 1; background: var(--border); border-radius: 4px 4px 0 0;
-            position: relative; min-height: 4px;
-            transition: height 0.3s ease;
+        /* ─── Weight Chart ─── */
+        .chart-container {
+            display: flex; gap: 4px; align-items: flex-end;
+            height: 100px; padding-top: 16px;
         }
-        .chart-bar.filled { background: var(--cta); }
-        .chart-bar-label { font-size: 8px; color: var(--text-tertiary); text-align: center; margin-top: 4px; display: block; }
+        .chart-bar {
+            flex: 1;
+            background: rgba(148,163,184,0.15);
+            border-radius: 6px 6px 2px 2px;
+            position: relative; min-height: 4px;
+            transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .chart-bar.filled {
+            background: linear-gradient(180deg,
+                rgba(224,242,254,0.95) 0%,
+                rgba(186,230,253,0.85) 45%,
+                rgba(125,211,252,0.9) 100%);
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow:
+                0 4px 14px rgba(56,189,248,0.22),
+                inset 0 1.5px 0 rgba(255,255,255,0.95),
+                inset 0 -2px 4px rgba(56,189,248,0.15);
+            border-radius: 10px 10px 4px 4px;
+        }
+        /* 🆕 Glass shine overlay (top half) */
+        .chart-bar.filled::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 55%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, transparent 100%);
+            border-radius: 10px 10px 0 0;
+            pointer-events: none;
+        }
+        .chart-bar-label {
+            font-size: 9px; color: var(--text-tertiary);
+            text-align: center; margin-top: 4px; display: block;
+            font-weight: 600;
+        }
         .chart-bar-value {
-            font-size: 9px; color: #fff; text-align: center;
+            font-size: 9px; color: #0c4a6e; text-align: center;
             position: absolute; top: 4px; left: 0; right: 0;
-            font-weight: 700;
+            font-weight: 800;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.9);
+            z-index: 1;
         }
         .chart-bar-value.outside {
             color: var(--text-secondary);
             top: -14px;
+            text-shadow: none;
         }
 
-        /* Weight log row */
+        /* ─── Weight log row ─── */
         .weight-log-row {
             display: flex; gap: 8px; margin-bottom: 12px;
         }
         .weight-input {
-            flex: 1; padding: 9px 12px;
-            border: 1px solid var(--border); border-radius: 10px;
+            flex: 1; padding: 10px 12px;
+            border: 1px solid rgba(226,232,240,0.9);
+            border-radius: 10px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 1px 2px rgba(15,23,42,0.04);
             font-size: 13px; font-weight: 600;
-            background: #fff; color: var(--text-primary);
+            color: var(--text-primary);
             outline: none; font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
-        .weight-input:focus { border-color: var(--cta); }
+        .weight-input:focus {
+            border-color: rgba(56,189,248,0.55);
+            background: #ffffff;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 0 0 3px rgba(56,189,248,0.12);
+        }
         .weight-input::placeholder { color: var(--text-tertiary); font-weight: 500; }
-        .weight-log-btn {
-            padding: 9px 16px; background: var(--cta); color: #fff;
-            border: none; border-radius: 10px;
+                .weight-log-btn {
+            padding: 10px 16px;
+            background: linear-gradient(145deg, rgba(224,242,254,0.95) 0%, rgba(186,230,253,0.85) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #0c4a6e;
+            border: 1px solid rgba(56,189,248,0.6);
+            border-radius: 10px;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 4px 12px rgba(56,189,248,0.18);
             font-size: 12px; font-weight: 700;
             cursor: pointer; font-family: inherit;
             white-space: nowrap;
-            transition: transform 0.1s;
+            transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .weight-log-btn:hover {
+            border-color: rgba(56,189,248,0.8);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 6px 16px rgba(56,189,248,0.25);
         }
         .weight-log-btn:active { transform: scale(0.96); }
-        .weight-log-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .weight-log-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .calorie-day { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+        /* ─── Calorie Intake ─── */
+        .calorie-day {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(226,232,240,0.8);
+            font-size: 12.5px;
+        }
         .calorie-day:last-child { border-bottom: none; }
-        .calorie-day-name { color: var(--text-secondary); }
-        .calorie-day-cal { font-weight: 600; }
+        .calorie-day-name {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .calorie-day-cal {
+            font-weight: 800;
+            color: var(--water-2);
+            font-variant-numeric: tabular-nums;
+        }
 
+        /* ─── Water Intake ─── */
         .water-grid { display: flex; gap: 4px; }
         .water-day { flex: 1; text-align: center; }
-        .water-icon { font-size: 16px; }
-        .water-num { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+        .water-icon { font-size: 16px; display: block; }
+        .water-num {
+            font-size: 10px; color: var(--water-2);
+            margin-top: 2px; font-weight: 700;
+        }
 
+        /* ─── Streak Calendar ─── */
         .streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
         .streak-cell {
-            aspect-ratio: 1; background: var(--border); border-radius: 4px;
+            aspect-ratio: 1;
+            background: rgba(148,163,184,0.12);
+            border-radius: 6px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 9px; color: var(--text-tertiary); font-weight: 500;
+            font-size: 9px; color: var(--text-tertiary); font-weight: 600;
+            transition: transform 0.15s, box-shadow 0.2s;
         }
-        .streak-cell.active { background: var(--success); color: #fff; font-weight: 700; }
-        .streak-cell.today { border: 2px solid var(--cta); }
+        .streak-cell.active {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            color: #fff; font-weight: 800;
+            box-shadow: 0 2px 8px rgba(16,185,129,0.35);
+        }
+        .streak-cell.today {
+            border: 2px solid var(--water-2);
+            box-shadow: 0 0 0 2px rgba(56,189,248,0.15);
+        }
 
+        /* ─── Bottom Nav (glass) ─── */
         .bottom-nav {
             display: flex; justify-content: space-around; align-items: center;
-            padding: 8px 16px 14px 16px; border-top: 1px solid var(--border); background: var(--bg);
+            padding: 8px 16px 14px 16px;
+            padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid rgba(0,0,0,0.05);
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            flex-shrink: 0;
         }
         .nav-item {
             display: flex; flex-direction: column; align-items: center; gap: 3px;
             cursor: pointer; color: var(--text-tertiary); font-size: 10px; font-weight: 500;
             text-decoration: none;
         }
-        .nav-item.active { color: var(--text-primary); font-weight: 600; }
+        .nav-item.active { color: var(--text-primary); font-weight: 700; }
         .nav-icon { font-size: 20px; }
 
         .empty-note {
@@ -140,6 +284,23 @@
             font-size: 12px; padding: 16px 8px;
         }
 
+        /* Mobile full-screen */
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+                align-items: stretch;
+                background:
+                    radial-gradient(circle at 15% 5%, rgba(125,211,252,0.28), transparent 45%),
+                    radial-gradient(circle at 85% 95%, rgba(253,186,116,0.28), transparent 50%),
+                    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95), rgba(238,242,247,0.95) 60%),
+                    #eef2f6;
+            }
+            .app-shell {
+                max-width: 100%; width: 100%;
+                height: 100dvh; max-height: none;
+                border-radius: 0; border: none; box-shadow: none;
+            }
+        }
         @media (max-width: 380px) {
             .card { padding: 10px; }
         }
@@ -214,7 +375,6 @@
 
     const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
-    // ─── Timezone-safe date helper (local YYYY-MM-DD) ───
     function localDate(d) {
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -225,7 +385,7 @@
     function getLastNDays(n) {
         const days = [];
         const base = new Date();
-        base.setHours(12, 0, 0, 0);   // noon → timezone safe
+        base.setHours(12, 0, 0, 0);
         for (let i = n - 1; i >= 0; i--) {
             const d = new Date(base);
             d.setDate(d.getDate() - i);
@@ -238,7 +398,6 @@
 
     // ────────────────── WEIGHT TREND ──────────────────
     async function loadWeightChart() {
-         // 🆕 Fresh user data fetch karo (initialWeight ke liye)
         try {
             const meRes = await fetch('/api/auth/me', {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -251,9 +410,8 @@
                     store.setItem('aurafuel_currentUser', JSON.stringify(currentUser));
                 }
             }
-        } catch (e) { /* ignore */ }
+        } catch (e) { }
 
-        
         const last7Days = getLastNDays(7);
         let logs = [];
 
@@ -269,13 +427,11 @@
             console.warn('[Weight] Fetch failed:', err);
         }
 
-        // Fallback: agar aaj ka log nahi hai aur user ka current weight hai, use karo
         const hasToday = logs.some(l => (l.date || '').slice(0, 10) === todayStr);
         if (!hasToday && currentUser.weight) {
             logs.push({ date: todayStr, weight: Number(currentUser.weight) });
         }
 
-        // Build values array for last 7 days
         const values = last7Days.map(date => {
             const log = logs.find(l => (l.date || '').slice(0, 10) === date);
             return log ? Number(log.weight) : null;
@@ -283,7 +439,6 @@
 
         const validWeights = values.filter(v => v !== null);
 
-        // Chart container
         const container = document.getElementById('weightChart');
         const labelsContainer = document.getElementById('weightLabels');
         container.innerHTML = '';
@@ -292,7 +447,6 @@
         if (validWeights.length === 0) {
             container.innerHTML = '<div class="empty-note" style="width:100%;">No weight data yet. Log today\'s weight above! ⚖️</div>';
             document.getElementById('weightSummary').textContent = 'Log your weight to start tracking';
-            // Prefill input with current weight
             const input = document.getElementById('weightInput');
             if (input && currentUser.weight) input.value = currentUser.weight;
             return;
@@ -328,8 +482,6 @@
             labelsContainer.appendChild(label);
         });
 
-        // Summary — first & last valid weights
-            // ─── Summary: Start = initialWeight (onboarding weight) ───
         const startWeight = currentUser.initialWeight
             || (logs.length ? Number(logs[0].weight) : null)
             || currentUser.weight
@@ -351,12 +503,10 @@
                 `Start: ${startWeight} kg → Current: ${currentWeight} kg (${diffStr})`;
         }
 
-        // Prefill input with current weight
         const input = document.getElementById('weightInput');
         if (input && !input.value && currentUser.weight) input.value = currentUser.weight;
     }
 
-    // ─── Log weight button ───
     document.getElementById('logWeightBtn').addEventListener('click', async () => {
         const input = document.getElementById('weightInput');
         const btn = document.getElementById('logWeightBtn');
@@ -377,7 +527,6 @@
             });
             if (!res.ok) throw new Error('Save failed');
 
-            // Update currentUser in storage
             currentUser.weight = val;
             const store = localStorage.getItem('aurafuel_currentUser') ? localStorage : sessionStorage;
             store.setItem('aurafuel_currentUser', JSON.stringify(currentUser));
@@ -393,28 +542,25 @@
         }
     });
 
-    // ────────────────── CALORIE INTAKE (fixed) ──────────────────
-           async function loadCalorieIntake() {
+    // ────────────────── CALORIE INTAKE ──────────────────
+    async function loadCalorieIntake() {
         const last7Days = getLastNDays(7);
         const start = last7Days[0], end = last7Days[last7Days.length - 1];
         const container = document.getElementById('calorieCard');
 
         try {
-            // ─── 1. Fetch ALL meals in range (each date has its own plan) ───
             const rangeRes = await fetch(`/api/meals/range?start=${start}&end=${end}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             const rangeData = rangeRes.ok ? await rangeRes.json() : { meals: [] };
             const mealsInRange = rangeData.meals || [];
 
-            // Group by date
             const mealsByDate = {};
             mealsInRange.forEach(m => {
                 if (!mealsByDate[m.date]) mealsByDate[m.date] = [];
                 mealsByDate[m.date].push(m);
             });
 
-            // ─── 2. Baseline — plan BEFORE range start (fallback) ───
             let baselineTargets = {};
             try {
                 const latestRes = await fetch('/api/meals/latest', {
@@ -423,25 +569,20 @@
                 if (latestRes.ok) {
                     const latestData = await latestRes.json();
                     const latestMeals = latestData.meals || [];
-                    // Only use as baseline if it's BEFORE range start
                     if (latestMeals.length > 0 && latestMeals[0].date < start) {
                         latestMeals.forEach(m => {
                             if (m.mealType) baselineTargets[m.mealType] = m.totalCalories || 0;
                         });
-                        console.log('[Calorie] Baseline from', latestMeals[0].date);
                     }
                 }
-            } catch (e) { /* ignore */ }
+            } catch (e) { }
 
-            // ─── 3. Build per-date targets with carry-forward ───
-            // Agar kisi din plan docs nahi hain → previous day ka plan use karo
             const targetsByDate = {};
             let lastKnown = { ...baselineTargets };
 
             for (const date of last7Days) {
                 const dayMeals = mealsByDate[date];
                 if (dayMeals && dayMeals.length > 0) {
-                    // This date has its own plan
                     const targets = {};
                     dayMeals.forEach(m => {
                         if (m.mealType) targets[m.mealType] = m.totalCalories || 0;
@@ -449,19 +590,10 @@
                     targetsByDate[date] = targets;
                     lastKnown = targets;
                 } else {
-                    // No plan for this date → carry forward
                     targetsByDate[date] = lastKnown;
                 }
             }
 
-            // Debug logs
-            console.log('[Calorie] Per-date plan targets:');
-            last7Days.forEach(d => {
-                const sum = Object.values(targetsByDate[d] || {}).reduce((s, v) => s + v, 0);
-                console.log(`  ${d}: ${sum} kcal`);
-            });
-
-            // ─── 4. Fetch tracker checks per day ───
             const checksData = await Promise.all(
                 last7Days.map(date =>
                     fetch(`/api/tracker/meal/${date}`, {
@@ -473,7 +605,6 @@
                 )
             );
 
-            // ─── 5. Render — each day uses ITS OWN targets ───
             container.innerHTML = '';
             checksData.forEach(({ date, meals: checkedMeals }) => {
                 const dayTargets = targetsByDate[date] || {};
@@ -546,14 +677,19 @@
                 const isChecked = checkedDates.includes(date);
                 const bar = document.createElement('div');
                 bar.style.flex = '1';
-                bar.style.borderRadius = '4px';
-                bar.style.background = isChecked ? 'var(--cta)' : 'var(--border)';
+                bar.style.borderRadius = '6px';
+                bar.style.background = isChecked
+                    ? 'linear-gradient(135deg, #34d399 0%, #10b981 100%)'
+                    : 'rgba(148,163,184,0.15)';
                 bar.style.height = isChecked ? '100%' : '40%';
+                bar.style.boxShadow = isChecked ? '0 2px 8px rgba(16,185,129,0.35)' : 'none';
+                bar.style.transition = 'height 0.3s ease';
                 chartContainer.appendChild(bar);
 
                 const label = document.createElement('span');
                 label.style.flex = '1';
                 label.style.textAlign = 'center';
+                label.style.fontWeight = '600';
                 label.textContent = dayNames[new Date(date + 'T12:00:00').getDay()];
                 labelsContainer.appendChild(label);
 
@@ -598,7 +734,6 @@
         }
     }
 
-    // ─── Load all sections (parallel for speed) ───
     await Promise.all([
         loadWeightChart(),
         loadCalorieIntake(),

@@ -1,10 +1,10 @@
 
-// test-diet.js
+// Manual test script: log in, then generate a diet plan via the API.
 require('dotenv').config();
 
 const BASE = process.env.BASE_URL || 'http://localhost:5000';
-const CREDENTIAL = process.env.TEST_EMAIL || 'your@email.com';   // 👈 apna email daalo
-const PASSWORD   = process.env.TEST_PASS  || 'yourpassword';     // 👈 apna password
+const CREDENTIAL = process.env.TEST_EMAIL || 'your@email.com';   // 👈 enter your email
+const PASSWORD   = process.env.TEST_PASS  || 'yourpassword';     // 👈 enter your password
 
 async function main() {
     // 1. Login → JWT token

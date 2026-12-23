@@ -1,7 +1,7 @@
 // utils/mealTemplates.js
 // Pre-curated realistic meal combos
-// Each template: 3 foods (protein + carb + fat) → exact linear solve possible
-// Foods ko foodDB me exist karna chahiye
+// Each main-meal template (snacks may have fewer foods): 3 foods (protein + carb + fat) → exact linear solve possible
+// Every food must exist in foodDB
 
 const MEAL_TEMPLATES = {
     breakfast: [

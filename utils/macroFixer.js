@@ -1,5 +1,5 @@
 // utils/macroFixer.js
-// LLM ke foods lo + linear algebra se exact grams nikaalo
+// Take the foods chosen by the LLM and solve exact grams with linear algebra
 // 3 foods + 3 macro targets = 3x3 system → exact solution
 
 const { findFood, SERVING_RULES } = require('./foodDB');
@@ -25,12 +25,14 @@ function solve3x3(A, b) {
     return result;
 }
 
+// Allowed gram range for a food (serving rule, or a default range).
 function getBounds(food) {
     const rule = SERVING_RULES[food.name.toLowerCase()];
     if (rule) return { min: rule.minGrams, max: rule.maxGrams };
     return { min: 20, max: 300 };
 }
 
+// Total protein/carbs/fats/calories for foods at the given grams.
 function computeMacros(foods, grams) {
     let P = 0, C = 0, F = 0, cal = 0;
     for (let i = 0; i < foods.length; i++) {

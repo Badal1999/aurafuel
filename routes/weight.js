@@ -1,10 +1,11 @@
+// Weight routes: list weight logs and save or update a day's weight.
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const WeightLog = require('../models/WeightLog');
 const User = require('../models/User');
 
-// GET /api/weight — last logs (sorted by date)
+// GET /api/weight — all logs for the user (oldest first)
 router.get('/', auth, async (req, res) => {
     try {
         const logs = await WeightLog.find({ user: req.user._id }).sort({ date: 1 });
@@ -29,7 +30,7 @@ router.post('/', auth, async (req, res) => {
             { new: true, upsert: true, setDefaultsOnInsert: true }
         );
 
-        // User ka current weight bhi update kar do
+        // Also update the user's current weight
         await User.findByIdAndUpdate(req.user._id, { weight: w });
 
         res.json({ log });

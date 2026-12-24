@@ -486,7 +486,7 @@
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
             if (confirm('Logout?')) {
-                localStorage.removeItem('aurafuel_currentUser');
+                if(window.auraBtnLoading)auraBtnLoading(document.getElementById('logoutBtn'),true);localStorage.removeItem('aurafuel_currentUser');
                 sessionStorage.removeItem('aurafuel_currentUser');
                 window.location.href = 'login.html';
             }

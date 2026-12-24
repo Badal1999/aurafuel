@@ -1145,8 +1145,8 @@
                 doc.save(`aurafuel_diet_plan_${(currentUser.fullName||'user').toLowerCase().replace(/\s/g,'_')}.pdf`);
             });
 
-            document.getElementById('exerciseBtn').addEventListener('click', () => { window.location.href = 'exercise-plan.html'; });
-            document.getElementById('gotoDashboardLink').addEventListener('click', () => window.location.href = 'dashboard.html');
+            document.getElementById('exerciseBtn').addEventListener('click', function(){if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href = 'exercise-plan.html'; });
+            document.getElementById('gotoDashboardLink').addEventListener('click', function(){if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href = 'dashboard.html';});
 
             // Swap Panel
             const overlay = document.getElementById('overlay');

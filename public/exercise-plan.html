@@ -358,7 +358,7 @@
                     </div>
                 `).join('')}
                 <p style="font-size:11px; color:var(--text-tertiary); margin-top:4px;">Perform the corresponding workout on each day as shown in the schedule above.</p>
-                <button class="btn" onclick="window.location.href='dashboard.html'">⚡ Go to Dashboard</button>
+                <button class="btn" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='dashboard.html'">⚡ Go to Dashboard</button>
             `;
 
             document.getElementById('backToSplits').addEventListener('click', () => {
@@ -479,7 +479,7 @@
                     </div>
                 `).join('')}
                 <p style="font-size:11px; color:var(--text-tertiary); margin-top:4px;">Perform the corresponding workout on each day as shown in the schedule above.</p>
-                <button class="btn" onclick="window.location.href='dashboard.html'">⚡ Go to Dashboard</button>
+                <button class="btn" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='dashboard.html'">⚡ Go to Dashboard</button>
             `;
             document.getElementById('backToMode').addEventListener('click', () => { selectedMode = null; renderModeSelection(splitId); });
         }

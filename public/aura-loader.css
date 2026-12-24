@@ -24,3 +24,12 @@
 .aura-loader .loading-note .dots span:nth-child(3){animation-delay:.4s}
 @keyframes auraDotBlink{0%,100%{opacity:.25}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.aura-dots .dot,.aura-dots .shadow,.aura-loader .loading-note .dots span{animation:none}.aura-loader .loading-note .dots span{opacity:1}.aura-loader{transition:none}}
+.aura-btn-loading{pointer-events:none}
+.aura-btn-dots{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:1em;vertical-align:middle}
+.aura-btn-dots span{width:8px;height:8px;border-radius:50%;animation:auraBtnBounce .9s ease-in-out infinite}
+.aura-btn-dots span:nth-child(1){background:linear-gradient(135deg,#ffb03d,#ff8a3d)}
+.aura-btn-dots span:nth-child(2){background:linear-gradient(135deg,#6ec1ff,#5b8fd6);animation-delay:.15s}
+.aura-btn-dots span:nth-child(3){background:#fff;animation-delay:.3s}
+.aura-btn-dots-light span:nth-child(3){background:#111}
+@keyframes auraBtnBounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.aura-btn-dots span{animation:none}}

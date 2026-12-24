@@ -492,7 +492,7 @@
                     clearInterval(lockoutTimer);
                     lockoutTimer = null;
                     submitBtn.disabled = false;
-                    submitBtn.textContent = '⚡ Log In';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
                     passwordInput.disabled = false;
                     emailInput.disabled = false;
                     mobileInput.disabled = false;
@@ -528,11 +528,11 @@
             submitBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 submitBtn.disabled = true;
-                submitBtn.textContent = '⏳ Logging in...';
+                if(window.auraBtnLoading)auraBtnLoading(submitBtn,true);else submitBtn.textContent = '⏳ Logging in...';
 
                 if (!validateForm()) {
                     submitBtn.disabled = false;
-                    submitBtn.textContent = '⚡ Log In';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
                     showToast('Please fill all fields correctly', false);
                     return;
                 }
@@ -576,7 +576,7 @@
                     // ❌ Wrong password
                     if (status === 401 || status === 400) {
                         submitBtn.disabled = false;
-                        submitBtn.textContent = '⚡ Log In';
+                        if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
                         const left = data.attemptsRemaining;
                         if (left != null) {
                             const word = left === 1 ? 'attempt' : 'attempts';
@@ -589,14 +589,14 @@
 
                     // Other error
                     submitBtn.disabled = false;
-                    submitBtn.textContent = '⚡ Log In';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
                     showToast(data.message || '❌ Login failed', false);
                 })
                 .catch(err => {
                     console.error('Error:', err);
                     showToast('❌ Server error. Try again.', false);
                     submitBtn.disabled = false;
-                    submitBtn.textContent = '⚡ Log In';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
                 });
             });
 

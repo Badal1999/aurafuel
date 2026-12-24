@@ -581,11 +581,11 @@
         submitBtn.addEventListener('click', function(e) {
             e.preventDefault();
             submitBtn.disabled = true;
-            submitBtn.textContent = '⏳ Creating...';
+            if(window.auraBtnLoading)auraBtnLoading(submitBtn,true);else submitBtn.textContent = '⏳ Creating...';
 
             if (!validateForm()) {
                 submitBtn.disabled = false;
-                submitBtn.textContent = '⚡ Create Account';
+                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
                 showToast('Please fix the errors above', false);
                 return;
             }
@@ -593,7 +593,7 @@
             if (!otpSent) {
                 showToast('Please verify your email with OTP first', false);
                 submitBtn.disabled = false;
-                submitBtn.textContent = '⚡ Create Account';
+                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
                 return;
             }
 
@@ -601,7 +601,7 @@
             if (otp.length !== 6) {
                 document.getElementById('otpError').classList.add('show');
                 submitBtn.disabled = false;
-                submitBtn.textContent = '⚡ Create Account';
+                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
                 return;
             }
 
@@ -630,14 +630,14 @@
                 } else {
                     showToast(data.message || 'Registration failed', false);
                     submitBtn.disabled = false;
-                    submitBtn.textContent = '⚡ Create Account';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
                 }
             })
             .catch(err => {
                 console.error('Error:', err);
                 showToast('Server error. Try again.', false);
                 submitBtn.disabled = false;
-                submitBtn.textContent = '⚡ Create Account';
+                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
             });
         });
     </script>

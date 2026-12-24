@@ -485,7 +485,7 @@
         }
 
         // ─── Initial load: check for existing plan ───
-        fetchLatestExercisePlan().then(existing => {
+        window.__auraPlanPromise=fetchLatestExercisePlan().then(existing => {
             if (existing) {
                 const splitId = existing.split;
                 const mode = existing.mode;
@@ -499,6 +499,7 @@
         });
     })();
 </script>
+    <script>if(window.__auraPlanPromise)window.__auraPlanPromise.finally(function(){window.__auraPlanDone=true;if(window.auraHidePageLoader)auraHidePageLoader();});</script>
     <script src="aura-loader.js"></script>
 </body>
 </html>

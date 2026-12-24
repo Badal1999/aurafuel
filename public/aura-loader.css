@@ -1,4 +1,4 @@
-.aura-loader{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto;padding:0;background:transparent;z-index:9999;display:flex;align-items:center;justify-content:center;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease;animation:auraLoaderFailsafe .5s ease 4s forwards}
+.aura-loader{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto;padding:0;background:transparent;z-index:2147483000;display:flex;align-items:center;justify-content:center;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease;animation:auraLoaderFailsafe .5s ease 4s forwards}
 .aura-loader .blob,.aura-loader .brand,.aura-loader .loading-note{display:none!important}
 .aura-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none;animation:none}
 @keyframes auraLoaderFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
@@ -24,8 +24,8 @@
 .aura-loader .loading-note .dots span:nth-child(3){animation-delay:.4s}
 @keyframes auraDotBlink{0%,100%{opacity:.25}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.aura-dots .dot,.aura-dots .shadow,.aura-loader .loading-note .dots span{animation:none}.aura-loader .loading-note .dots span{opacity:1}.aura-loader{transition:none}}
-.aura-btn-loading{pointer-events:none}
-.aura-btn-dots{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:1em;vertical-align:middle}
+.aura-btn-loading{pointer-events:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+.aura-btn-dots{display:flex;width:100%;gap:6px;align-items:center;justify-content:center;min-height:1em;vertical-align:middle}
 .aura-btn-dots span{width:8px;height:8px;border-radius:50%;animation:auraBtnBounce .9s ease-in-out infinite}
 .aura-btn-dots span:nth-child(1){background:linear-gradient(135deg,#ffb03d,#ff8a3d)}
 .aura-btn-dots span:nth-child(2){background:linear-gradient(135deg,#6ec1ff,#5b8fd6);animation-delay:.15s}

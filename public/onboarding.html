@@ -6,13 +6,12 @@
     <title>⚡ auraFuel · Onboarding</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="manifest" href="/manifest.json">
-    <!-- Onboarding page: collect the goal and body details, then save them via the API. -->
     <style>
         :root {
             --bg: #ffffff; --surface: #fafafa; --border: #e5e5e5;
             --text-primary: #1a1a1a; --text-secondary: #8c8c8c; --text-tertiary: #b0b0b0;
             --cta: #000000; --error: #ef4444; --success: #10b981; --warning: #f59e0b;
-            --overlay: rgba(0,0,0,0.4);
+            --water-1: #38bdf8; --water-2: #0284c7; --orange: #f97316;
             --shadow-md: 0 6px 16px rgba(0,0,0,0.08);
             --shadow-lg: 0 12px 28px rgba(0,0,0,0.12);
             --shadow-xl: 0 20px 40px rgba(0,0,0,0.2);
@@ -22,23 +21,56 @@
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
             font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-            background: #f5f5f5; color: var(--text-primary);
+            background:
+                radial-gradient(circle at 15% 5%, rgba(125,211,252,0.28), transparent 45%),
+                radial-gradient(circle at 85% 95%, rgba(253,186,116,0.28), transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95), rgba(238,242,247,0.95) 60%),
+                #eef2f6;
+            color: var(--text-primary);
             display: flex; justify-content: center; align-items: center;
-            min-height: 100vh; padding: 16px;
+            min-height: 100vh; min-height: 100dvh; padding: 16px;
             -webkit-font-smoothing: antialiased;
         }
         .app-shell {
             width: 100%; max-width: 420px; height: 700px;
-            background: var(--bg); border-radius: var(--radius-xl);
-            overflow: hidden; box-shadow: var(--shadow-lg);
-            border: 1px solid var(--border);
+            max-height: calc(100dvh - 32px);
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow:
+                0 24px 60px rgba(15,23,42,0.18),
+                0 4px 14px rgba(15,23,42,0.08),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.6);
             display: flex; flex-direction: column; position: relative;
         }
-        .header {
-            display: flex; justify-content: center; align-items: center;
-            padding: 24px 20px 12px 20px; flex-shrink: 0;
+                .header {
+            display: grid;
+            grid-template-columns: 38px 1fr 38px;
+            align-items: center;
+            gap: 12px;
+            padding: 24px 20px 12px 20px;
+            padding-top: calc(24px + env(safe-area-inset-top, 0px));
+            flex-shrink: 0;
         }
-        .logo-icon { font-size: 26px; color: var(--cta); animation: boltPulse 2.5s ease-in-out infinite; display: inline-block; }
+        .header-center {
+            display: flex; align-items: center; justify-content: center;
+            gap: 4px;
+        }
+        .header-back-btn {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow: 0 2px 8px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 17px; color: var(--text-primary);
+            flex-shrink: 0;
+            transition: transform 0.1s;
+        }
+        .header-back-btn:active { transform: scale(0.94); }
+        .logo-icon { font-size: 26px; color: var(--orange); animation: boltPulse 2.5s ease-in-out infinite; display: inline-block; }
         @keyframes boltPulse { 0%,100% { transform: scale(1) rotate(-5deg); } 50% { transform: scale(1.12) rotate(-2deg); } }
         .logo-text { font-size: 19px; font-weight: 700; letter-spacing: -0.4px; }
         .logo-text .thin { font-weight: 300; color: var(--text-secondary); }
@@ -55,56 +87,149 @@
         @keyframes floatUpDown { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
         .welcome-title { font-size: 21px; font-weight: 700; letter-spacing: -0.3px; margin-top: 6px; }
         .welcome-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
-        .section-label { font-size: 10px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; text-align: center; }
+        .section-label { font-size: 10px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; text-align: center; }
 
+        /* 🧊 Goal Cards */
         .goal-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
         .goal-card {
-            padding: 16px; border-radius: var(--radius-lg); border: 2px solid var(--border);
-            background: var(--surface); cursor: pointer; position: relative;
-            display: flex; align-items: center; gap: 12px;
+            position: relative;
+            padding: 16px; border-radius: var(--radius-lg);
+            border: 1px solid rgba(255,255,255,0.95);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            box-shadow:
+                0 4px 16px rgba(15,23,42,0.06),
+                inset 0 1px 0 rgba(255,255,255,0.95);
+            cursor: pointer; display: flex; align-items: center; gap: 12px;
+            transition: all 0.2s ease;
         }
-        .goal-card.selected { border-color: var(--cta); }
-        .goal-card.selected::after { content: '✓'; position: absolute; top: 12px; right: 14px; font-size: 15px; font-weight: 700; color: var(--cta); }
-        .goal-icon { width: 46px; height: 46px; border-radius: var(--radius-md); background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .goal-card:hover {
+            border-color: rgba(56,189,248,0.45);
+            box-shadow:
+                0 6px 20px rgba(56,189,248,0.14),
+                inset 0 1px 0 rgba(255,255,255,0.95);
+        }
+        .goal-card.selected {
+            border-color: rgba(56,189,248,0.6);
+            background: linear-gradient(145deg, rgba(224,242,254,0.95) 0%, rgba(186,230,253,0.85) 100%);
+            box-shadow:
+                0 6px 20px rgba(56,189,248,0.20),
+                inset 0 1px 0 rgba(255,255,255,0.95);
+        }
+        .goal-card.selected::after {
+            content: '✓'; position: absolute; top: 12px; right: 14px;
+            font-size: 15px; font-weight: 700; color: #0c4a6e;
+        }
+        .goal-icon {
+            width: 46px; height: 46px; border-radius: var(--radius-md);
+            background: linear-gradient(145deg, rgba(240,249,255,0.9), rgba(224,242,254,0.8));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+        }
         .goal-name { font-size: 15px; font-weight: 700; }
-        .goal-desc { font-size: 11px; color: var(--text-tertiary); }
+        .goal-desc { font-size: 11px; color: var(--text-secondary); }
 
+        /* CTA button — black glass */
         .cta-btn {
-            width: 100%; padding: 14px; border-radius: var(--radius-full); font-size: 14px;
-            font-weight: 600; cursor: pointer; background: var(--cta); color: #fff;
-            border: none; font-family: inherit; margin-top: auto;
+            width: 100%; padding: 14px;
+            border-radius: var(--radius-full); font-size: 14px;
+            font-weight: 700; cursor: pointer;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff; border: 1px solid rgba(255,255,255,0.12);
+            box-shadow:
+                0 8px 20px rgba(15,23,42,0.20),
+                inset 0 1px 0 rgba(255,255,255,0.20);
+            font-family: inherit; margin-top: auto;
+            transition: transform 0.15s, box-shadow 0.2s;
         }
-        .cta-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .cta-btn:active { transform: scale(0.98); }
+        .cta-btn:disabled {
+            background: #ccc; color: #999; cursor: not-allowed;
+            box-shadow: none; border-color: transparent;
+        }
 
+        /* 🆕 View plan link — glass blue */
+        .view-plan-link {
+            width: 100%; padding: 12px 16px;
+            margin-top: 10px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56,189,248,0.45);
+            color: var(--water-2);
+            font-size: 13px; font-weight: 700;
+            cursor: pointer; font-family: inherit;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 4px 12px rgba(56,189,248,0.15);
+            transition: all 0.2s ease;
+        }
+        .view-plan-link:hover {
+            border-color: rgba(56,189,248,0.7);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 6px 16px rgba(56,189,248,0.22);
+        }
+        .view-plan-link:active { transform: scale(0.98); }
+        .hidden { display: none !important; }
+
+        /* ─── Slide 2: Body details ─── */
         .form-header { text-align: center; margin-bottom: 18px; }
         .form-emoji { font-size: 36px; }
         .form-title { font-size: 20px; font-weight: 700; margin-top: 6px; }
         .form-subtitle { font-size: 12px; color: var(--text-secondary); }
         .input-group { margin-bottom: 14px; }
-        .input-label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
+        .input-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.9px; margin-bottom: 6px; }
         .input-field {
-            width: 100%; padding: 12px 14px; border-radius: var(--radius-sm);
-            border: 1px solid var(--border); background: var(--surface);
-            font-size: 15px; font-weight: 500; outline: none; font-family: inherit;
-            color: var(--text-primary);
+            width: 100%; padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(226,232,240,0.9);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 1px 2px rgba(15,23,42,0.04);
+            font-size: 15px; font-weight: 500;
+            outline: none; font-family: inherit; color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
-        .input-field:focus { border-color: var(--cta); background: #fff; }
+        .input-field:focus {
+            border-color: rgba(56,189,248,0.55);
+            background: #ffffff;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.95),
+                0 0 0 3px rgba(56,189,248,0.12),
+                0 4px 12px rgba(56,189,248,0.08);
+        }
         .btn-row { display: flex; gap: 10px; margin-top: auto; }
         .btn-back {
-            padding: 14px 20px; border-radius: var(--radius-full); font-size: 14px;
-            font-weight: 600; cursor: pointer; background: transparent;
-            border: 1px solid var(--border); font-family: inherit; color: var(--text-primary);
+            padding: 14px 20px; border-radius: var(--radius-full);
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226,232,240,0.9);
+            font-family: inherit; color: var(--text-primary);
         }
         .btn-save {
-            flex: 1; padding: 14px; border-radius: var(--radius-full); font-size: 14px;
-            font-weight: 600; cursor: pointer; background: var(--cta); color: #fff;
-            border: none; font-family: inherit;
+            flex: 1; padding: 14px;
+            border-radius: var(--radius-full); font-size: 14px;
+            font-weight: 700; cursor: pointer;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff; border: 1px solid rgba(255,255,255,0.12);
+            box-shadow:
+                0 6px 16px rgba(15,23,42,0.20),
+                inset 0 1px 0 rgba(255,255,255,0.20);
+            font-family: inherit;
         }
         .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
         .error-msg { font-size: 10px; color: var(--error); margin-top: 3px; display: none; }
         .error-msg.show { display: block; }
 
-        /* ─── REVIEW SCREEN ─── */
+        /* ─── Slide 3: Review AI Plan ─── */
         .review-header { text-align: center; margin-bottom: 14px; }
         .review-emoji { font-size: 36px; }
         .review-title { font-size: 19px; font-weight: 700; margin-top: 4px; }
@@ -117,27 +242,51 @@
 
         .plan-summary { display: flex; gap: 8px; margin-bottom: 14px; }
         .summary-box {
-            flex: 1; background: var(--surface); border-radius: 12px;
-            padding: 10px 6px; text-align: center; border: 1px solid var(--border);
+            flex: 1;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 12px; padding: 10px 6px;
+            text-align: center; border: 1px solid rgba(255,255,255,0.95);
+            box-shadow:
+                0 2px 8px rgba(15,23,42,0.05),
+                inset 0 1px 0 rgba(255,255,255,0.95);
         }
-        .summary-val { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+        .summary-val { font-size: 14px; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; }
         .summary-lbl { font-size: 9px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; margin-top: 2px; }
 
         .meal-review-card {
-            background: #fff; border: 1px solid var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(255,255,255,0.95);
             border-radius: 16px; padding: 12px; margin-bottom: 10px;
+            box-shadow:
+                0 4px 14px rgba(15,23,42,0.06),
+                inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .meal-review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-        .meal-review-icon { width: 36px; height: 36px; background: #f5f5f5; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .meal-review-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(145deg, rgba(240,249,255,0.9), rgba(224,242,254,0.8));
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+        }
         .meal-review-info { flex: 1; min-width: 0; }
         .meal-review-name { font-size: 14px; font-weight: 700; }
         .meal-review-cal { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
         .meal-swap-btn {
-            padding: 6px 10px; background: #f5f5f5; border: 1px solid var(--border);
+            padding: 6px 10px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(56,189,248,0.35);
             border-radius: 8px; font-size: 11px; font-weight: 700;
-            cursor: pointer; font-family: inherit; color: var(--text-primary);
+            cursor: pointer; font-family: inherit; color: var(--water-2);
+            transition: all 0.15s;
         }
-        .meal-swap-btn:active { background: #e5e5e5; }
+        .meal-swap-btn:hover { border-color: rgba(56,189,248,0.65); }
+        .meal-swap-btn:active { transform: scale(0.96); }
         .meal-review-items { padding-left: 46px; margin-bottom: 6px; }
         .meal-review-item { display: flex; justify-content: space-between; padding: 3px 0; font-size: 12px; color: #555; }
         .meal-review-macros { font-size: 10px; color: var(--text-secondary); font-weight: 600; padding-left: 46px; letter-spacing: 0.3px; }
@@ -145,25 +294,39 @@
         .review-actions { display: flex; gap: 8px; margin-top: 14px; margin-bottom: 12px; }
         .btn-regenerate {
             flex: 1; padding: 12px; border-radius: var(--radius-full);
-            border: 2px solid var(--cta); background: #fff;
+            border: 1px solid rgba(226,232,240,0.9);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(10px);
             font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
-            color: var(--cta);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(15,23,42,0.05);
         }
+        .btn-regenerate:active { transform: scale(0.98); }
         .btn-regenerate:disabled { opacity: 0.4; cursor: not-allowed; }
         .btn-save-plan {
             flex: 1; padding: 12px; border-radius: var(--radius-full);
-            border: none; background: var(--cta); color: #fff;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(15,23,42,0.20), inset 0 1px 0 rgba(255,255,255,0.20);
             font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
         }
+        .btn-save-plan:active { transform: scale(0.98); }
 
-        /* ─── SUMMARY SLIDE ─── */
+        /* ─── Slide 4: Summary ─── */
         .summary-header { text-align: center; margin-bottom: 14px; }
         .summary-emoji { font-size: 40px; }
         .summary-title { font-size: 19px; font-weight: 700; margin-top: 4px; }
         .summary-subtitle { font-size: 11px; color: var(--text-secondary); }
         .summary-card {
-            background: var(--surface); border-radius: var(--radius-lg); padding: 14px;
-            border: 1px solid var(--border); margin-bottom: 8px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border-radius: var(--radius-lg); padding: 14px;
+            border: 1px solid rgba(255,255,255,0.95); margin-bottom: 8px;
+            box-shadow:
+                0 4px 14px rgba(15,23,42,0.06),
+                inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .meal-group { margin-bottom: 12px; }
         .meal-group-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
@@ -172,59 +335,70 @@
         .item-row-name { display: flex; align-items: center; gap: 4px; }
         .summary-total-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; border-top: 2px solid var(--border); padding-top: 8px; }
         .btn-download {
-            width: 100%; padding: 14px; border-radius: var(--radius-full); font-size: 14px;
-            font-weight: 600; cursor: pointer; background: var(--cta); color: #fff;
-            border: none; font-family: inherit; margin-bottom: 8px;
+            width: 100%; padding: 14px; border-radius: var(--radius-full);
+            font-size: 14px; font-weight: 700; cursor: pointer;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff; border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 6px 16px rgba(15,23,42,0.20), inset 0 1px 0 rgba(255,255,255,0.20);
+            font-family: inherit; margin-bottom: 8px;
         }
         .btn-exercise {
-            width: 100%; padding: 14px; border-radius: var(--radius-full); font-size: 14px;
-            font-weight: 600; cursor: pointer; background: var(--bg); color: var(--text-primary);
-            border: 2px solid var(--cta); font-family: inherit; margin-bottom: 8px;
+            width: 100%; padding: 14px; border-radius: var(--radius-full);
+            font-size: 14px; font-weight: 700; cursor: pointer;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            border: 1px solid rgba(226,232,240,0.9);
+            font-family: inherit; margin-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(15,23,42,0.05);
         }
         .btn-dashboard-link {
-            width: 100%; padding: 14px; border-radius: var(--radius-full); font-size: 14px;
-            font-weight: 600; cursor: pointer; background: transparent; color: var(--text-secondary);
+            width: 100%; padding: 14px; border-radius: var(--radius-full);
+            font-size: 14px; font-weight: 700; cursor: pointer;
+            background: transparent; color: var(--water-2);
             border: none; font-family: inherit; text-align: center;
         }
 
-        /* ─── LOADING OVERLAY ─── */
+        /* ─── Loading ─── */
         .loading-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(255,255,255,0.95);
             backdrop-filter: blur(10px);
             display: none; flex-direction: column;
-            align-items: center; justify-content: center;
-            z-index: 500;
+            align-items: center; justify-content: center; z-index: 500;
         }
         .loading-overlay.show { display: flex; }
         .spinner {
             width: 60px; height: 60px; border: 4px solid #e5e5e5;
-            border-top-color: var(--cta); border-radius: 50%;
+            border-top-color: var(--water-2); border-radius: 50%;
             animation: spin 0.8s linear infinite; margin-bottom: 20px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
         .loading-text { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
         .loading-sub { font-size: 12px; color: var(--text-secondary); }
 
-        /* ─── FOOD PANEL (for swap) ─── */
+        /* ─── Swap panel ─── */
         .overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--overlay); z-index: 99; opacity: 0; pointer-events: none;
+            background: rgba(0,0,0,0.4); z-index: 99; opacity: 0; pointer-events: none;
             transition: opacity 0.35s ease;
         }
         .overlay.show { opacity: 1; pointer-events: auto; }
         .slide-panel {
             position: fixed; top: 0; right: -100%; width: 100%; max-width: 420px;
-            height: 100%; background: var(--bg); z-index: 100;
-            display: flex; flex-direction: column;
+            height: 100%; background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            z-index: 100; display: flex; flex-direction: column;
             transition: right 0.4s cubic-bezier(0.25,0.8,0.25,1);
             box-shadow: var(--shadow-xl);
         }
         .slide-panel.open { right: 0; }
         .panel-header { display: flex; align-items: center; gap: 10px; padding: 16px 16px 8px 16px; flex-shrink: 0; }
         .panel-close {
-            width: 34px; height: 34px; border-radius: 50%; background: var(--surface);
-            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow: 0 2px 6px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+            display: flex; align-items: center; justify-content: center;
             cursor: pointer; font-size: 16px;
         }
         .panel-title { font-size: 17px; font-weight: 700; flex: 1; }
@@ -235,13 +409,16 @@
         .tracker-values .used { color: var(--text-primary); }
         .tracker-values .limit { color: var(--text-tertiary); }
         .progress-bar-bg { height: 5px; background: #e5e5e5; border-radius: 5px; overflow: hidden; margin-bottom: 4px; }
-        .progress-bar-fill { height: 100%; background: var(--warning); border-radius: 5px; transition: width 0.3s ease; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #fbbf24 0%, #f97316 55%, #ef4444 100%); border-radius: 5px; transition: width 0.3s ease; }
         .range-indicator { font-size: 9px; color: var(--text-tertiary); text-align: center; }
         .range-indicator span { font-weight: 700; color: var(--success); }
         .search-wrap { padding: 8px 16px 6px 16px; flex-shrink: 0; }
         .search-bar {
             display: flex; align-items: center; gap: 8px; padding: 10px 14px;
-            border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface);
+            border-radius: var(--radius-full); border: 1px solid rgba(226,232,240,0.9);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(10px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .search-icon { font-size: 14px; color: var(--text-tertiary); }
         .search-input { flex: 1; border: none; background: transparent; font-size: 14px; outline: none; font-family: inherit; }
@@ -250,41 +427,77 @@
         .panel-food-list { flex: 1; overflow-y: auto; padding: 4px 16px 8px 16px; display: flex; flex-direction: column; gap: 5px; }
         .food-item {
             display: flex; align-items: center; gap: 8px; padding: 9px 10px;
-            border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--bg);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255,255,255,0.95);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            box-shadow: 0 2px 6px rgba(15,23,42,0.04), inset 0 1px 0 rgba(255,255,255,0.95);
         }
-        .food-emoji { width: 34px; height: 34px; border-radius: var(--radius-sm); background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .food-emoji { width: 34px; height: 34px; border-radius: var(--radius-sm); background: linear-gradient(145deg, rgba(240,249,255,0.9), rgba(224,242,254,0.8)); display: flex; align-items: center; justify-content: center; font-size: 16px; }
         .food-name { font-size: 12px; font-weight: 600; flex: 1; }
         .food-cal-info { font-size: 10px; color: var(--text-tertiary); }
         .qty-control { display: flex; align-items: center; gap: 4px; }
         .qty-btn {
-            width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border);
-            background: var(--surface); cursor: pointer; font-size: 14px; display: flex;
+            width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(226,232,240,0.9);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(248,250,252,0.9));
+            cursor: pointer; font-size: 14px; display: flex;
             align-items: center; justify-content: center; font-weight: 600;
         }
-        .qty-btn.add { background: var(--cta); color: #fff; border-color: var(--cta); }
+        .qty-btn.add {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff; border-color: transparent;
+            box-shadow: 0 2px 6px rgba(15,23,42,0.20);
+        }
         .qty-display { font-size: 11px; font-weight: 700; width: 30px; text-align: center; }
         .no-results { text-align: center; padding: 30px; color: var(--text-tertiary); font-size: 13px; }
         .selected-section {
-            border-top: 2px solid var(--cta); padding: 10px 16px; flex-shrink: 0;
-            max-height: 140px; overflow-y: auto; background: var(--surface);
+            border-top: 2px solid var(--water-1); padding: 10px 16px; flex-shrink: 0;
+            max-height: 140px; overflow-y: auto;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
         }
         .selected-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px; }
         .selected-item { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; }
         .selected-empty { font-size: 11px; color: var(--text-tertiary); }
         .selected-total { font-weight: 700; font-size: 13px; border-top: 1px solid var(--border); padding-top: 4px; margin-top: 4px; }
         .done-btn {
-            width: 100%; padding: 12px; background: var(--cta); color: #fff; border: none;
-            border-radius: var(--radius-full); font-size: 14px; font-weight: 600; cursor: pointer;
+            width: calc(100% - 32px); padding: 12px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff; border: 1px solid rgba(255,255,255,0.12);
+            border-radius: var(--radius-full); font-size: 14px; font-weight: 700; cursor: pointer;
             font-family: inherit; margin: 8px 16px 16px 16px;
+            box-shadow: 0 6px 16px rgba(15,23,42,0.20), inset 0 1px 0 rgba(255,255,255,0.20);
         }
-        .done-btn:disabled { background: #d4d4d4; color: #999; cursor: not-allowed; }
+        .done-btn:disabled { background: #d4d4d4; color: #999; cursor: not-allowed; box-shadow: none; }
+
+        /* 📱 Mobile full-screen */
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+                align-items: stretch;
+                background:
+                    radial-gradient(circle at 15% 5%, rgba(125,211,252,0.28), transparent 45%),
+                    radial-gradient(circle at 85% 95%, rgba(253,186,116,0.28), transparent 50%),
+                    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95), rgba(238,242,247,0.95) 60%),
+                    #eef2f6;
+            }
+            .app-shell {
+                max-width: 100%; width: 100%;
+                height: 100dvh; max-height: none;
+                border-radius: 0; border: none; box-shadow: none;
+            }
+        }
     </style>
+    <link rel="stylesheet" href="aura-loader.css" />
 </head>
 <body>
+    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
     <div class="app-shell">
-        <header class="header">
-            <span class="logo-icon">⚡</span>
-            <span class="logo-text"><span class="thin">aura</span>Fuel</span>
+               <header class="header">
+            <button class="header-back-btn" id="headerBackBtn" aria-label="Back">←</button>
+            <div class="header-center">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text"><span class="thin">aura</span>Fuel</span>
+            </div>
+            <div class="header-right"></div>
         </header>
         <div class="slider-wrapper">
             <div class="slider-track" id="sliderTrack">
@@ -312,6 +525,9 @@
                         </div>
                     </div>
                     <button class="cta-btn" id="continueBtn1" disabled>⚡ Continue</button>
+
+                    <!-- 🆕 View My Current Plan — shows if 5 meals exist -->
+                    <button class="view-plan-link hidden" id="viewCurrentPlanLink">📋 View My Current Diet Plan</button>
                 </div>
 
                 <!-- SLIDE 2: Body Details -->
@@ -346,12 +562,11 @@
                         </select>
                     </div>
                     <div class="btn-row">
-                        <button class="btn-back" id="backBtn2">← Back</button>
                         <button class="btn-save" id="generateBtn">⚡ Generate My Plan</button>
                     </div>
                 </div>
 
-                <!-- SLIDE 3: Review AI Plan -->
+             <!-- SLIDE 3: Review AI Plan -->
                 <div class="slide" id="reviewSlide">
                     <div class="review-header">
                         <div class="review-emoji">🎉</div>
@@ -374,7 +589,7 @@
                         <h2 class="summary-title">Your Diet Plan</h2>
                         <p class="summary-subtitle" id="summaryGoalText">Based on your goal</p>
                     </div>
-                                       <div class="summary-card" id="summaryContainer"></div>
+                    <div class="summary-card" id="summaryContainer"></div>
                     <div style="display:flex; gap:8px; margin-bottom:8px;">
                         <button class="btn-back" id="editPlanBtn" style="flex:1;">✏️ Edit Plan</button>
                         <button class="btn-back" id="newPlanBtn" style="flex:1;">🔄 New Plan</button>
@@ -425,26 +640,7 @@
     </div>
 
     <script>
-            let nonce = parseInt(localStorage.getItem('diet_nonce') || '0');
-                        
-
-            // 🆕 Update button texts based on flow
-            function updateNavButtons() {
-                const generateBtn = document.getElementById('generateBtn');
-                const continueBtn = document.getElementById('continueBtn1');
-                if (!generateBtn || !continueBtn) return;
-
-                if (fromNewPlan) {
-                    generateBtn.textContent = '→ Next: Choose Goal';
-                    continueBtn.textContent = '⚡ Generate My Plan';
-                } else {
-                    generateBtn.textContent = '⚡ Generate My Plan';
-                    continueBtn.textContent = '⚡ Continue';
-                }
-            }
-            let fromNewPlan = false;  // 🆕 New Plan flow track
         (function() {
-            // ─── Auth & helpers ───
             function safeParse(key) {
                 try { return JSON.parse(localStorage.getItem(key) || sessionStorage.getItem(key) || 'null'); }
                 catch { return null; }
@@ -481,8 +677,22 @@
             let cameFromDashboard = false;
             let swapMode = false;
             let nonce = parseInt(localStorage.getItem('diet_nonce') || '0');
+            let fromNewPlan = false;
+            let reviewBackTarget = 'slide-2'; 
+            function updateNavButtons() {
+                const generateBtn = document.getElementById('generateBtn');
+                const continueBtn = document.getElementById('continueBtn1');
+                if (!generateBtn || !continueBtn) return;
+                if (fromNewPlan) {
+                    generateBtn.textContent = '→ Next: Choose Goal';
+                    continueBtn.textContent = '⚡ Generate My Plan';
+                } else {
+                    generateBtn.textContent = '⚡ Generate My Plan';
+                    continueBtn.textContent = '⚡ Continue';
+                }
+            }
 
-            // ─── API helpers ───
+            // API helpers
             async function fetchTodayMeals() {
                 try {
                     const res = await fetch('/api/meals/today', { headers: { 'Authorization': `Bearer ${token}` } });
@@ -496,7 +706,18 @@
                 return requiredMeals.filter(m => todayMealsCache.some(x => x.mealType === m)).length;
             }
 
-            // ─── Goal pick (Slide 1) ───
+            // 🆕 Show/hide "View My Current Plan" link based on meals exist
+            function updateViewPlanLink() {
+                const link = document.getElementById('viewCurrentPlanLink');
+                if (!link) return;
+                if (getSavedCount() === 5) {
+                    link.classList.remove('hidden');
+                } else {
+                    link.classList.add('hidden');
+                }
+            }
+
+            // Goal pick
             document.querySelectorAll('.goal-card').forEach(c => c.addEventListener('click', function() {
                 document.querySelectorAll('.goal-card').forEach(x => x.classList.remove('selected'));
                 this.classList.add('selected');
@@ -509,52 +730,24 @@
                 if (pc) { pc.classList.add('selected'); document.getElementById('continueBtn1').disabled = false; }
             }
 
-                        document.getElementById('continueBtn1').addEventListener('click', () => {
+            document.getElementById('continueBtn1').addEventListener('click', () => {
                 if (fromNewPlan) {
-                    // fromNewPlan — Goal panel pe "Generate My Plan" → direct generate
                     generatePlan();
                 } else {
-                    // Normal — Goal → Body Details
                     if (selectedGoal) sliderTrack.classList.add('slide-2');
                 }
             });
 
-            
-                document.getElementById('backBtn2').addEventListener('click', () => {
-                function updateNavButtons() {
-                const generateBtn = document.getElementById('generateBtn');
-                const continueBtn = document.getElementById('continueBtn1');
-                if (fromNewPlan) {
-                    generateBtn.textContent = '→ Next: Choose Goal';
-                    continueBtn.textContent = '⚡ Generate My Plan';
-                } else {
-                    generateBtn.textContent = '⚡ Generate My Plan';
-                    continueBtn.textContent = '⚡ Continue';
-                }
-            }
-                if (fromNewPlan) {
-                    // fromNewPlan — Back → Summary (Slide 4)
-                    fromNewPlan = false;
-                    updateNavButtons();
-                    sliderTrack.classList.remove('slide-2');
-                    sliderTrack.classList.add('slide-4');
-                } else {
-                    // Normal — Back → Goal (Slide 1)
-                    sliderTrack.classList.remove('slide-2');
-                }
-            });
 
-            // ─── Prefill inputs ───
+            // Prefill inputs
             if (userAge) document.getElementById('ageInput').value = userAge;
             if (userWeight) document.getElementById('weightInput').value = userWeight;
             if (userHeight) document.getElementById('heightInput').value = userHeight;
             if (userActivity) document.getElementById('activityInput').value = userActivity;
 
-                        // ─── GENERATE flow ───
+            // Generate button
             document.getElementById('generateBtn').addEventListener('click', () => {
                 if (fromNewPlan) {
-                    // fromNewPlan — Slide 2 pe "Next: Choose Goal" → Slide 1 (Goal)
-                    // First, validate the body details
                     const age = parseInt(document.getElementById('ageInput').value);
                     const weight = parseInt(document.getElementById('weightInput').value);
                     const height = parseInt(document.getElementById('heightInput').value);
@@ -575,21 +768,18 @@
                     }
                     if (!valid) return;
 
-                    // Inputs valid → Go to Goal panel
-                    sliderTrack.classList.remove('slide-2');   // → Slide 1
+                    sliderTrack.classList.remove('slide-2');
                 } else {
-                    // Normal flow — generate directly
                     generatePlan();
                 }
             });
 
-                       async function generatePlan() {
+            async function generatePlan() {
                 const age = parseInt(document.getElementById('ageInput').value);
                 const weight = parseInt(document.getElementById('weightInput').value);
                 const height = parseInt(document.getElementById('heightInput').value);
                 const activityLevel = document.getElementById('activityInput').value;
 
-                // Validate
                 let valid = true;
                 document.getElementById('ageError').classList.remove('show');
                 document.getElementById('weightError').classList.remove('show');
@@ -632,7 +822,6 @@
                     generatesLeft = data.generatesLeft;
                     planSource = data.source;
 
-                    // Use data.plan directly (reliable, no stale fetch)
                     todayMealsCache = (data.plan.meals || []).map(m => ({
                         mealType: m.mealType,
                         date: localDate(),
@@ -642,16 +831,15 @@
                         macros: m.macros || { protein: 0, carbs: 0, fats: 0 }
                     }));
 
-                    // Save profile + weight log (fire-and-forget)
                     saveProfile().catch(e => console.warn('Profile save failed:', e));
 
-                    // 🆕 Reset flow flag after successful generation
                     fromNewPlan = false;
                     updateNavButtons();
+                    updateViewPlanLink();
 
-                    // Render review & go to slide 3
                     renderReviewFromCache();
                     cameFromDashboard = false;
+                    reviewBackTarget = 'slide-2';   // 🆕 generate flow → back goes to Body Details
                     sliderTrack.classList.add('slide-3');
 
                 } catch (err) {
@@ -684,7 +872,6 @@
                 } catch (e) { console.warn('Profile save failed:', e); }
             }
 
-            // ─── Review render ───
             function renderReviewFromCache() {
                 let totalCal = 0, totalP = 0, totalC = 0, totalF = 0;
                 let html = '';
@@ -731,38 +918,30 @@
                     <div class="summary-box"><div class="summary-val">${Math.round(totalF)}g</div><div class="summary-lbl">fats</div></div>
                 `;
 
-                // Source badge
                 const badge = document.getElementById('sourceBadge');
                 const subtitle = document.getElementById('reviewSubtitle');
                 if (planSource === 'ai') {
                     badge.style.display = 'inline-block';
                     badge.textContent = '✨ AI Generated';
-                    badge.style.background = '#f0f9ff';
-                    badge.style.color = '#0284c7';
                     subtitle.textContent = 'AI-generated for you';
                 } else if (planSource === 'deterministic') {
                     badge.style.display = 'inline-block';
                     badge.textContent = '⚡ Personalized';
-                    badge.style.background = '#fef3c7';
-                    badge.style.color = '#b45309';
                     subtitle.textContent = 'Generated for your goal';
                 } else {
                     badge.style.display = 'none';
                     subtitle.textContent = 'Your current plan';
                 }
 
-                // Regenerate button — no rate limit
                 const regenBtn = document.getElementById('regenerateBtn');
                 regenBtn.textContent = '🔄 Try Different Plan';
                 regenBtn.disabled = false;
 
-                // Wire swap buttons
                 document.querySelectorAll('.meal-swap-btn').forEach(btn => {
                     btn.addEventListener('click', () => openSwapPanel(btn.dataset.meal));
                 });
             }
 
-            // ─── Regenerate (FIXED — no nested listener, single nonce increment) ───
             document.getElementById('regenerateBtn').addEventListener('click', async () => {
                 if (!selectedGoal || !userAge || !userWeight || !userHeight) {
                     alert('Please complete previous steps');
@@ -796,7 +975,6 @@
                     generatesLeft = data.generatesLeft;
                     planSource = data.source;
 
-                    // Use data.plan directly
                     todayMealsCache = (data.plan.meals || []).map(m => ({
                         mealType: m.mealType,
                         date: localDate(),
@@ -806,6 +984,7 @@
                         macros: m.macros || { protein: 0, carbs: 0, fats: 0 }
                     }));
 
+                    updateViewPlanLink();
                     renderReviewFromCache();
                 } catch (err) {
                     loadingOverlay.classList.remove('show');
@@ -813,13 +992,11 @@
                 }
             });
 
-            // ─── Save Plan → Summary ───
             document.getElementById('savePlanBtn').addEventListener('click', () => {
                 renderSummary();
                 sliderTrack.classList.add('slide-4');
             });
 
-            // ─── Summary rendering ───
             function buildSummaryData() {
                 let totalCal = 0;
                 const groups = [];
@@ -850,15 +1027,66 @@
                 document.getElementById('summaryContainer').innerHTML = html;
             }
 
-            // 🆕 Edit Plan — back to review (swap mode available)
+            // 🆕 View Current Plan link
+            document.getElementById('viewCurrentPlanLink').addEventListener('click', () => {
+                if (getSavedCount() !== 5) return;
+                planSource = null;
+                renderSummary();
+                sliderTrack.classList.remove('slide-2', 'slide-3');
+                sliderTrack.classList.add('slide-4');
+            });
+
+                        // 🆕 Main header back button — smart routing per slide
+            document.getElementById('headerBackBtn').addEventListener('click', () => {
+                // Slide 4 (Summary) → dashboard
+                if (sliderTrack.classList.contains('slide-4')) {
+                    window.location.href = 'dashboard.html';
+                    return;
+                }
+
+                // Slide 3 (Review) → smart: slide 2 (generate) or slide 4 (edit)
+                if (sliderTrack.classList.contains('slide-3')) {
+                    sliderTrack.classList.remove('slide-3');
+                    if (reviewBackTarget === 'slide-4') {
+                        renderSummary();
+                        sliderTrack.classList.add('slide-4');
+                    }
+                    return;
+                }
+
+                // Slide 2 (Body) → smart: slide 1 (normal) or slide 4 (new plan flow)
+                if (sliderTrack.classList.contains('slide-2')) {
+                    if (fromNewPlan) {
+                        fromNewPlan = false;
+                        updateNavButtons();
+                        sliderTrack.classList.remove('slide-2');
+                        sliderTrack.classList.add('slide-4');
+                    } else {
+                        sliderTrack.classList.remove('slide-2');
+                    }
+                    return;
+                }
+
+                // Slide 1 (Goal)
+                if (fromNewPlan) {
+                    // New Plan flow — back to summary
+                    fromNewPlan = false;
+                    updateNavButtons();
+                    sliderTrack.classList.add('slide-4');
+                } else {
+                    // Normal — exit onboarding → dashboard
+                    window.location.href = 'dashboard.html';
+                }
+            });
+
             document.getElementById('editPlanBtn').addEventListener('click', () => {
                 planSource = null;
                 renderReviewFromCache();
+                reviewBackTarget = 'slide-4';   // 🆕 edit flow → back goes to Summary
                 sliderTrack.classList.remove('slide-4');
                 sliderTrack.classList.add('slide-3');
             });
 
-            // 🆕 New Plan — go to slide 2 (body details)
             document.getElementById('newPlanBtn').addEventListener('click', () => {
                 fromNewPlan = true;
                 updateNavButtons();
@@ -866,9 +1094,6 @@
                 sliderTrack.classList.add('slide-2');
             });
 
-                   // backToDashboardBtn removed — gotoDashboardLink handles navigation
-
-            // ─── Download PDF ───
             document.getElementById('downloadBtn').addEventListener('click', () => {
                 const { groups, totalCal } = buildSummaryData();
                 const { jsPDF } = window.jspdf;
@@ -923,7 +1148,7 @@
             document.getElementById('exerciseBtn').addEventListener('click', () => { window.location.href = 'exercise-plan.html'; });
             document.getElementById('gotoDashboardLink').addEventListener('click', () => window.location.href = 'dashboard.html');
 
-            // ─── Swap Panel ───
+            // Swap Panel
             const overlay = document.getElementById('overlay');
             const slidePanel = document.getElementById('slidePanel');
             const panelClose = document.getElementById('panelClose');
@@ -942,7 +1167,6 @@
             let selectedItems = {};
             let totalSelectedCal = 0;
 
-            // ─── Food DB ───
             const foodDB = {
                 breakfast: [
                     { name: 'Oatmeal', emoji: '🥣', cal: 68, protein: 2.5, carbs: 12, fats: 1.2, sugar: 0.3 },
@@ -1053,17 +1277,12 @@
                 ]
             };
 
-            // ─── Panel helpers ───
             function getToleranceRange() {
                 const l = Math.round(mealCalLimit * 0.90);
                 const u = Math.round(mealCalLimit * 1.10);
                 return { lower: l, upper: u };
             }
-
-            function filterFood(q) {
-                renderFoodList(currentFoodData.filter(f => f.name.toLowerCase().includes(q)));
-            }
-
+            function filterFood(q) { renderFoodList(currentFoodData.filter(f => f.name.toLowerCase().includes(q))); }
             function renderFoodList(items) {
                 if (items.length === 0) { panelFoodList.innerHTML = '<div class="no-results">No food found</div>'; return; }
                 panelFoodList.innerHTML = items.map(f => {
@@ -1092,12 +1311,10 @@
                     filterFood(searchInput.value.trim().toLowerCase());
                 }));
             }
-
             function updateTotalCalories() {
                 totalSelectedCal = 0;
                 Object.values(selectedItems).forEach(i => totalSelectedCal += Math.round((i.cal / 100) * i.grams));
             }
-
             function updateTracker() {
                 const { lower, upper } = getToleranceRange();
                 const pct = mealCalLimit > 0 ? Math.min((totalSelectedCal / mealCalLimit) * 100, 120) : 0;
@@ -1110,11 +1327,9 @@
                     rangeIndicator.innerHTML = `Target: <span>${lower} - ${upper}</span> kcal`;
                     return;
                 }
-
                 trackerValues.innerHTML = `<span class="used">${totalSelectedCal}</span> / <span class="limit">${mealCalLimit}</span> kcal`;
                 doneBtn.disabled = totalSelectedCal === 0;
             }
-
             function renderSelectedItems() {
                 const items = Object.values(selectedItems);
                 selectedItemsList.innerHTML = items.length === 0
@@ -1125,7 +1340,6 @@
                     }).join('') + `<div class="selected-item selected-total"><span>Total</span><span>${totalSelectedCal} kcal</span></div>`;
             }
 
-            // ─── Open swap panel ───
             function openSwapPanel(mealType) {
                 const meal = todayMealsCache.find(m => m.mealType === mealType);
                 if (!meal) return;
@@ -1137,9 +1351,7 @@
                 selectedItems = {};
                 (meal.items || []).forEach(item => {
                     const food = (foodDB[mealType] || []).find(f => f.name === item.name);
-                    if (food) {
-                        selectedItems[item.name] = { ...food, grams: item.grams };
-                    }
+                    if (food) selectedItems[item.name] = { ...food, grams: item.grams };
                 });
 
                 updateTotalCalories();
@@ -1155,7 +1367,6 @@
                 slidePanel.classList.add('open');
                 overlay.classList.add('show');
             }
-
             function closePanel() {
                 slidePanel.classList.remove('open');
                 overlay.classList.remove('show');
@@ -1165,7 +1376,6 @@
                 selectedItems = {};
                 totalSelectedCal = 0;
             }
-
             panelClose.addEventListener('click', closePanel);
             overlay.addEventListener('click', closePanel);
             searchInput.addEventListener('input', function() {
@@ -1178,10 +1388,8 @@
                 filterFood('');
             });
 
-            // ─── Done button — save swap ───
             doneBtn.addEventListener('click', async () => {
                 if (Object.keys(selectedItems).length === 0) return;
-
                 const mealData = {
                     date: localDate(),
                     mealType: currentMealType,
@@ -1204,7 +1412,6 @@
                         sugar:   Math.round(Object.values(selectedItems).reduce((s, i) => s + (i.sugar || 0) * i.grams / 100, 0))
                     }
                 };
-
                 try {
                     const res = await fetch('/api/meals', {
                         method: 'POST',
@@ -1212,8 +1419,8 @@
                         body: JSON.stringify(mealData)
                     });
                     if (!res.ok) throw new Error('save failed');
-
                     await fetchTodayMeals();
+                    updateViewPlanLink();
                     renderReviewFromCache();
                     closePanel();
                 } catch (err) {
@@ -1222,15 +1429,48 @@
                 }
             });
 
-            // ─── INITIAL LOAD (FIXED — existing user goes to SUMMARY, not AI panel) ───
+            // ─── INITIAL LOAD (with auto-copy + view plan link) ───
             (async () => {
                 await fetchTodayMeals();
+
+                // 🆕 Auto-copy from latest if today is empty (returning user)
+                if (todayMealsCache.length === 0) {
+                    try {
+                        const latestRes = await fetch('/api/meals/latest', {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        if (latestRes.ok) {
+                            const latestData = await latestRes.json();
+                            const latestMeals = latestData.meals || [];
+                            if (latestMeals.length === 5) {
+                                for (const meal of latestMeals) {
+                                    try {
+                                        await fetch('/api/meals', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                            body: JSON.stringify({
+                                                date: localDate(),
+                                                mealType: meal.mealType,
+                                                items: meal.items,
+                                                totalCalories: meal.totalCalories,
+                                                targetCalories: meal.targetCalories,
+                                                macros: meal.macros
+                                            })
+                                        });
+                                    } catch (e) { console.error('Copy failed:', e); }
+                                }
+                                await fetchTodayMeals();
+                            }
+                        }
+                    } catch (e) { console.warn('Auto-copy check failed:', e); }
+                }
+
+                updateViewPlanLink();
 
                 if (getSavedCount() === 5) {
                     cameFromDashboard = true;
                     planSource = null;
                     renderSummary();
-                    // Instant slide change (no animation)
                     sliderTrack.style.transition = 'none';
                     sliderTrack.classList.add('slide-4');
                     setTimeout(() => { sliderTrack.style.transition = ''; }, 50);
@@ -1239,5 +1479,6 @@
 
         })();
     </script>
+    <script src="aura-loader.js"></script>
 </body>
 </html>

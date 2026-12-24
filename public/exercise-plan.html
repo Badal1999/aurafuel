@@ -92,8 +92,10 @@
         .day-box strong { display: block; color: var(--text-primary); font-size: 13px; }
         .day-box.rest { background: #f9f9f9; }
     </style>
+    <link rel="stylesheet" href="aura-loader.css" />
 </head>
 <body>
+    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
 <div class="app-shell">
     <header class="header">
         <a href="dashboard.html" class="back-btn">←</a>
@@ -497,5 +499,6 @@
         });
     })();
 </script>
+    <script src="aura-loader.js"></script>
 </body>
 </html>

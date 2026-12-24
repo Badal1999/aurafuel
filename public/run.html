@@ -365,8 +365,10 @@
         .toast.warning { background: var(--warning); color: #1a1a1a; }
         .toast.error { background: var(--error); }
     </style>
+    <link rel="stylesheet" href="aura-loader.css" />
 </head>
 <body>
+    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
 <div class="app-shell">
     <header class="header">
         <div class="back-btn" id="backBtn">←</div>
@@ -1329,5 +1331,6 @@
     loadAllRuns();
 })();
 </script>
+    <script src="aura-loader.js"></script>
 </body>
 </html>

@@ -83,12 +83,7 @@ router.post('/generate', auth, async (req, res) => {
             console.log(`  ${m.mealType}: ${m.items.map(i => i.name + ' ' + i.grams + 'g').join(', ')}`);
         });
 
-        // Save
-        try {
-            await savePlanToDb(req.user._id, plan);
-        } catch (e) {
-            console.error('[diet] DB save failed:', e);
-        }
+              // Plan preview only — frontend "Save Plan" click on save button and then save the diet
 
         res.json({
             success: true,

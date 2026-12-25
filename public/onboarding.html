@@ -44,7 +44,7 @@
             border: 1px solid rgba(255,255,255,0.6);
             display: flex; flex-direction: column; position: relative;
         }
-                .header {
+        .header {
             display: grid;
             grid-template-columns: 38px 1fr 38px;
             align-items: center;
@@ -131,7 +131,6 @@
         .goal-name { font-size: 15px; font-weight: 700; }
         .goal-desc { font-size: 11px; color: var(--text-secondary); }
 
-        /* CTA button — black glass */
         .cta-btn {
             width: 100%; padding: 14px;
             border-radius: var(--radius-full); font-size: 14px;
@@ -150,7 +149,6 @@
             box-shadow: none; border-color: transparent;
         }
 
-        /* 🆕 View plan link — glass blue */
         .view-plan-link {
             width: 100%; padding: 12px 16px;
             margin-top: 10px;
@@ -176,7 +174,7 @@
         .view-plan-link:active { transform: scale(0.98); }
         .hidden { display: none !important; }
 
-        /* ─── Slide 2: Body details ─── */
+        /* ─── Slide 2 ─── */
         .form-header { text-align: center; margin-bottom: 18px; }
         .form-emoji { font-size: 36px; }
         .form-title { font-size: 20px; font-weight: 700; margin-top: 6px; }
@@ -229,7 +227,7 @@
         .error-msg { font-size: 10px; color: var(--error); margin-top: 3px; display: none; }
         .error-msg.show { display: block; }
 
-        /* ─── Slide 3: Review AI Plan ─── */
+        /* ─── Slide 3: Review ─── */
         .review-header { text-align: center; margin-bottom: 14px; }
         .review-emoji { font-size: 36px; }
         .review-title { font-size: 19px; font-weight: 700; margin-top: 4px; }
@@ -468,7 +466,6 @@
         }
         .done-btn:disabled { background: #d4d4d4; color: #999; cursor: not-allowed; box-shadow: none; }
 
-        /* 📱 Mobile full-screen */
         @media (max-width: 480px) {
             body {
                 padding: 0;
@@ -491,7 +488,7 @@
 <body>
     <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
     <div class="app-shell">
-               <header class="header">
+        <header class="header">
             <button class="header-back-btn" id="headerBackBtn" aria-label="Back">←</button>
             <div class="header-center">
                 <span class="logo-icon">⚡</span>
@@ -525,8 +522,6 @@
                         </div>
                     </div>
                     <button class="cta-btn" id="continueBtn1" disabled>⚡ Continue</button>
-
-                    <!-- 🆕 View My Current Plan — shows if 5 meals exist -->
                     <button class="view-plan-link hidden" id="viewCurrentPlanLink">📋 View My Current Diet Plan</button>
                 </div>
 
@@ -566,7 +561,7 @@
                     </div>
                 </div>
 
-             <!-- SLIDE 3: Review AI Plan -->
+                <!-- SLIDE 3: Review -->
                 <div class="slide" id="reviewSlide">
                     <div class="review-header">
                         <div class="review-emoji">🎉</div>
@@ -602,7 +597,6 @@
             </div>
         </div>
 
-        <!-- LOADING OVERLAY -->
         <div class="loading-overlay" id="loadingOverlay">
             <div class="spinner"></div>
             <div class="loading-text">🧠 Creating your plan...</div>
@@ -678,7 +672,16 @@
             let swapMode = false;
             let nonce = parseInt(localStorage.getItem('diet_nonce') || '0');
             let fromNewPlan = false;
-            let reviewBackTarget = 'slide-2'; 
+            let savedTodayCount = 0;
+            let isPreviewUnsaved = false;
+            let reviewBackTarget = 'slide-2';
+
+            // 🆕 Clean slide transitions — hamesha purane slide class hatao pehle
+            function goToSlide(num) {
+                sliderTrack.classList.remove('slide-2', 'slide-3', 'slide-4');
+                if (num > 1) sliderTrack.classList.add('slide-' + num);
+            }
+
             function updateNavButtons() {
                 const generateBtn = document.getElementById('generateBtn');
                 const continueBtn = document.getElementById('continueBtn1');
@@ -692,21 +695,20 @@
                 }
             }
 
-            // API helpers
             async function fetchTodayMeals() {
                 try {
                     const res = await fetch('/api/meals/today', { headers: { 'Authorization': `Bearer ${token}` } });
                     const data = await res.json();
                     todayMealsCache = data.meals || [];
+                    savedTodayCount = requiredMeals.filter(m => todayMealsCache.some(x => x.mealType === m)).length;
                     return todayMealsCache;
-                } catch (e) { return []; }
+                } catch (e) { savedTodayCount = 0; return []; }
             }
 
             function getSavedCount() {
-                return requiredMeals.filter(m => todayMealsCache.some(x => x.mealType === m)).length;
+                return savedTodayCount;
             }
 
-            // 🆕 Show/hide "View My Current Plan" link based on meals exist
             function updateViewPlanLink() {
                 const link = document.getElementById('viewCurrentPlanLink');
                 if (!link) return;
@@ -734,10 +736,9 @@
                 if (fromNewPlan) {
                     generatePlan();
                 } else {
-                    if (selectedGoal) sliderTrack.classList.add('slide-2');
+                    if (selectedGoal) goToSlide(2);
                 }
             });
-
 
             // Prefill inputs
             if (userAge) document.getElementById('ageInput').value = userAge;
@@ -768,7 +769,7 @@
                     }
                     if (!valid) return;
 
-                    sliderTrack.classList.remove('slide-2');
+                    goToSlide(1);   // 🆕 clean transition → Goal
                 } else {
                     generatePlan();
                 }
@@ -830,6 +831,7 @@
                         targetCalories: m.targetCalories || 0,
                         macros: m.macros || { protein: 0, carbs: 0, fats: 0 }
                     }));
+                    isPreviewUnsaved = true;
 
                     saveProfile().catch(e => console.warn('Profile save failed:', e));
 
@@ -839,8 +841,8 @@
 
                     renderReviewFromCache();
                     cameFromDashboard = false;
-                    reviewBackTarget = 'slide-2';   // 🆕 generate flow → back goes to Body Details
-                    sliderTrack.classList.add('slide-3');
+                    reviewBackTarget = 'slide-2';
+                    goToSlide(3);   // 🆕 clean transition → Review
 
                 } catch (err) {
                     console.error('Generate failed:', err);
@@ -984,6 +986,8 @@
                         macros: m.macros || { protein: 0, carbs: 0, fats: 0 }
                     }));
 
+                    isPreviewUnsaved = true;
+
                     updateViewPlanLink();
                     renderReviewFromCache();
                 } catch (err) {
@@ -992,9 +996,47 @@
                 }
             });
 
-            document.getElementById('savePlanBtn').addEventListener('click', () => {
-                renderSummary();
-                sliderTrack.classList.add('slide-4');
+            document.getElementById('savePlanBtn').addEventListener('click', async () => {
+                const complete = requiredMeals.every(m => todayMealsCache.some(x => x.mealType === m));
+                if (!complete) {
+                    alert('Plan incomplete. Generate again.');
+                    return;
+                }
+
+                const btn = document.getElementById('savePlanBtn');
+                const oldText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = 'Saving...';
+
+                try {
+                    for (const meal of todayMealsCache) {
+                        const res = await fetch('/api/meals', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            body: JSON.stringify({
+                                date: localDate(),
+                                mealType: meal.mealType,
+                                items: meal.items,
+                                totalCalories: meal.totalCalories,
+                                targetCalories: meal.targetCalories,
+                                macros: meal.macros
+                            })
+                        });
+                        if (!res.ok) throw new Error('Meal save failed');
+                    }
+
+                    await fetchTodayMeals();
+                    isPreviewUnsaved = false;
+                    updateViewPlanLink();
+                    renderSummary();
+                    goToSlide(4);   // 🆕 FIXED — pehle slide-3 remove karega phir slide-4 add
+                } catch (e) {
+                    console.error('Save plan failed:', e);
+                    alert('Could not save plan. Try again.');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = oldText;
+                }
             });
 
             function buildSummaryData() {
@@ -1027,71 +1069,68 @@
                 document.getElementById('summaryContainer').innerHTML = html;
             }
 
-            // 🆕 View Current Plan link
             document.getElementById('viewCurrentPlanLink').addEventListener('click', () => {
                 if (getSavedCount() !== 5) return;
                 planSource = null;
                 renderSummary();
-                sliderTrack.classList.remove('slide-2', 'slide-3');
-                sliderTrack.classList.add('slide-4');
+                goToSlide(4);   // 🆕 clean transition
             });
 
-                        // 🆕 Main header back button — smart routing per slide
-            document.getElementById('headerBackBtn').addEventListener('click', () => {
-                // Slide 4 (Summary) → dashboard
+            // Header Back — smart routing
+            document.getElementById('headerBackBtn').addEventListener('click', async () => {
                 if (sliderTrack.classList.contains('slide-4')) {
                     window.location.href = 'dashboard.html';
                     return;
                 }
 
-                // Slide 3 (Review) → smart: slide 2 (generate) or slide 4 (edit)
                 if (sliderTrack.classList.contains('slide-3')) {
-                    sliderTrack.classList.remove('slide-3');
+                    if (isPreviewUnsaved) {
+                        await fetchTodayMeals();
+                        isPreviewUnsaved = false;
+                        updateViewPlanLink();
+                    }
                     if (reviewBackTarget === 'slide-4') {
                         renderSummary();
-                        sliderTrack.classList.add('slide-4');
+                        goToSlide(4);
+                    } else {
+                        goToSlide(2);
                     }
                     return;
                 }
 
-                // Slide 2 (Body) → smart: slide 1 (normal) or slide 4 (new plan flow)
                 if (sliderTrack.classList.contains('slide-2')) {
                     if (fromNewPlan) {
                         fromNewPlan = false;
                         updateNavButtons();
-                        sliderTrack.classList.remove('slide-2');
-                        sliderTrack.classList.add('slide-4');
+                        goToSlide(4);
                     } else {
-                        sliderTrack.classList.remove('slide-2');
+                        goToSlide(1);
                     }
                     return;
                 }
 
                 // Slide 1 (Goal)
                 if (fromNewPlan) {
-                    // New Plan flow — back to summary
                     fromNewPlan = false;
                     updateNavButtons();
-                    sliderTrack.classList.add('slide-4');
+                    goToSlide(4);
                 } else {
-                    // Normal — exit onboarding → dashboard
                     window.location.href = 'dashboard.html';
                 }
             });
 
             document.getElementById('editPlanBtn').addEventListener('click', () => {
+                isPreviewUnsaved = false;
                 planSource = null;
                 renderReviewFromCache();
-                reviewBackTarget = 'slide-4';   // 🆕 edit flow → back goes to Summary
-                sliderTrack.classList.remove('slide-4');
-                sliderTrack.classList.add('slide-3');
+                reviewBackTarget = 'slide-4';
+                goToSlide(3);   // 🆕 clean transition
             });
 
             document.getElementById('newPlanBtn').addEventListener('click', () => {
                 fromNewPlan = true;
                 updateNavButtons();
-                sliderTrack.classList.remove('slide-4');
-                sliderTrack.classList.add('slide-2');
+                goToSlide(2);   // 🆕 FIXED — pehle slide-3 aur slide-4 dono remove
             });
 
             document.getElementById('downloadBtn').addEventListener('click', () => {
@@ -1145,8 +1184,14 @@
                 doc.save(`aurafuel_diet_plan_${(currentUser.fullName||'user').toLowerCase().replace(/\s/g,'_')}.pdf`);
             });
 
-            document.getElementById('exerciseBtn').addEventListener('click', function(){if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href = 'exercise-plan.html'; });
-            document.getElementById('gotoDashboardLink').addEventListener('click', function(){if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href = 'dashboard.html';});
+            document.getElementById('exerciseBtn').addEventListener('click', function(){
+                if(window.auraBtnLoading)auraBtnLoading(this,true);
+                window.location.href = 'exercise-plan.html';
+            });
+            document.getElementById('gotoDashboardLink').addEventListener('click', function(){
+                if(window.auraBtnLoading)auraBtnLoading(this,true);
+                window.location.href = 'dashboard.html';
+            });
 
             // Swap Panel
             const overlay = document.getElementById('overlay');
@@ -1412,6 +1457,21 @@
                         sugar:   Math.round(Object.values(selectedItems).reduce((s, i) => s + (i.sugar || 0) * i.grams / 100, 0))
                     }
                 };
+                if (isPreviewUnsaved) {
+                    const idx = todayMealsCache.findIndex(m => m.mealType === currentMealType);
+                    if (idx > -1) {
+                        todayMealsCache[idx] = {
+                            ...todayMealsCache[idx],
+                            items: mealData.items,
+                            totalCalories: mealData.totalCalories,
+                            targetCalories: mealData.targetCalories,
+                            macros: mealData.macros
+                        };
+                    }
+                    renderReviewFromCache();
+                    closePanel();
+                    return;
+                }
                 try {
                     const res = await fetch('/api/meals', {
                         method: 'POST',
@@ -1429,11 +1489,10 @@
                 }
             });
 
-            // ─── INITIAL LOAD (with auto-copy + view plan link) ───
+            // INITIAL LOAD
             (async () => {
                 await fetchTodayMeals();
 
-                // 🆕 Auto-copy from latest if today is empty (returning user)
                 if (todayMealsCache.length === 0) {
                     try {
                         const latestRes = await fetch('/api/meals/latest', {
@@ -1472,7 +1531,7 @@
                     planSource = null;
                     renderSummary();
                     sliderTrack.style.transition = 'none';
-                    sliderTrack.classList.add('slide-4');
+                    goToSlide(4);
                     setTimeout(() => { sliderTrack.style.transition = ''; }, 50);
                 }
             })();

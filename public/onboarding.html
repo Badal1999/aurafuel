@@ -1526,7 +1526,7 @@
 
                 updateViewPlanLink();
 
-                    if (getSavedCount() === 5) {
+                            if (getSavedCount() === 5) {
                     cameFromDashboard = true;
                     planSource = null;
                     renderSummary();
@@ -1537,11 +1537,15 @@
 
                 // 🆕 Reveal slider only after init done (no slide-1 flash)
                 document.querySelector('.slider-wrapper').style.visibility = 'visible';
+
+                // 🆕 Loader hide — ye missing tha
+                window.__auraPlanDone = true;
+                if (window.auraHidePageLoader) window.auraHidePageLoader();
             })();
 
         })();
     </script>
-        <script src="aura-loader.js"></script>
-    <script>setTimeout(function(){var w=document.querySelector('.slider-wrapper');if(w)w.style.visibility='visible';},8000);</script>
+    <script src="aura-loader.js"></script>
+    <script>setTimeout(function(){var w=document.querySelector('.slider-wrapper');if(w)w.style.visibility='visible';if(window.auraHidePageLoader)window.auraHidePageLoader();},8000);</script>
 </body>
 </html>

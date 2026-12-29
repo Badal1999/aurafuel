@@ -14,6 +14,8 @@
             --text-tertiary: #b0b0b0;
             --accent: #f97316;
             --accent-glow: rgba(249,115,22,0.35);
+            --water-1: #38bdf8;
+            --water-2: #0284c7;
             --success: #10b981;
             --warning: #f59e0b;
             --error: #ef4444;
@@ -24,25 +26,43 @@
         * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-            background: #f5f5f5; color: var(--text-primary);
+            background:
+                radial-gradient(circle at 15% 5%, rgba(125,211,252,0.28), transparent 45%),
+                radial-gradient(circle at 85% 95%, rgba(253,186,116,0.28), transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95), rgba(238,242,247,0.95) 60%),
+                #eef2f6;
+            color: var(--text-primary);
             display: flex; justify-content: center; align-items: center;
-            min-height: 100vh; padding: 16px;
+            min-height: 100vh; min-height: 100dvh; padding: 16px;
         }
         .app-shell {
             width: 100%; max-width: 420px; height: 720px; max-height: calc(100dvh - 32px);
-            background: var(--bg); border-radius: 24px; overflow: hidden;
-            box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-radius: 24px; overflow: hidden;
+            box-shadow:
+                0 24px 60px rgba(15,23,42,0.18),
+                0 4px 14px rgba(15,23,42,0.08),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.6);
             display: flex; flex-direction: column; position: relative;
         }
 
         /* ─── Header ─── */
         .header {
             display: flex; align-items: center; gap: 12px;
-            padding: 16px 20px 12px 20px; border-bottom: 1px solid var(--border);
+            padding: 16px 20px 12px 20px;
+            padding-top: calc(16px + env(safe-area-inset-top, 0px));
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            flex-shrink: 0;
         }
         .back-btn {
-            width: 38px; height: 38px; border-radius: 50%; background: var(--surface);
-            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow: 0 2px 8px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+            display: flex; align-items: center; justify-content: center;
             cursor: pointer; font-size: 18px;
         }
         .header-title { font-size: 17px; font-weight: 700; }
@@ -51,43 +71,37 @@
         .view { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
         .view.active { display: flex; }
 
-        /* ─── TWO ACTION CARDS (modern) ─── */
+        /* ─── TWO ACTION CARDS (blue glass) ─── */
         .card-row {
             display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
             width: 100%; margin-bottom: 36px;
         }
         .action-card {
             position: relative; overflow: hidden;
-            background: #ffffff;
-            border: 1px solid var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(255,255,255,0.95);
             border-radius: 20px;
             padding: 18px 16px 16px 16px;
             text-align: left; cursor: pointer;
             font-family: inherit;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+            box-shadow:
+                0 4px 16px rgba(15,23,42,0.06),
+                inset 0 1px 0 rgba(255,255,255,0.95);
             transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s;
             display: flex; flex-direction: column;
             min-height: 118px;
         }
-        .action-card::before {
-            content: ''; position: absolute; inset: 0;
-            border-radius: 20px; padding: 1.5px;
-            background: linear-gradient(135deg, rgba(249,115,22,0.35), rgba(249,115,22,0.05) 60%);
-            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-                    mask-composite: exclude;
-            pointer-events: none; opacity: 0;
-            transition: opacity 0.25s;
-        }
         .action-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(249,115,22,0.12), 0 4px 12px rgba(0,0,0,0.06);
-            border-color: rgba(249,115,22,0.25);
+            box-shadow:
+                0 6px 20px rgba(56,189,248,0.14),
+                inset 0 1px 0 rgba(255,255,255,0.95);
+            border-color: rgba(56,189,248,0.45);
         }
-        .action-card:hover::before { opacity: 1; }
         .action-card:active {
             transform: translateY(0) scale(0.98);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         }
 
         .card-icon {
@@ -95,9 +109,9 @@
             border-radius: 14px;
             display: flex; align-items: center; justify-content: center;
             font-size: 22px; margin-bottom: 12px;
-            background: linear-gradient(135deg, #fff7ed, #ffedd5);
-            border: 1px solid rgba(249,115,22,0.15);
-            box-shadow: inset 0 1px 2px rgba(255,255,255,0.8), 0 2px 6px rgba(249,115,22,0.08);
+            background: linear-gradient(145deg, rgba(240,249,255,0.9), rgba(224,242,254,0.8));
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
         }
         .card-name {
             font-size: 15px; font-weight: 800;
@@ -112,11 +126,11 @@
         }
         .card-sub::before {
             content: ''; width: 5px; height: 5px; border-radius: 50%;
-            background: var(--accent); opacity: 0.7;
+            background: var(--water-1); opacity: 0.7;
             flex-shrink: 0;
         }
 
-        /* ─── IDLE big run button ─── */
+        /* ─── IDLE big run button — ORANGE (energy) ─── */
         .big-run-btn {
             width: 200px; height: 200px; border-radius: 50%;
             background: radial-gradient(circle at 30% 30%, #fb923c, var(--accent));
@@ -174,21 +188,21 @@
             text-transform: uppercase; letter-spacing: 1.2px; margin-top: 4px;
         }
 
-        /* ─── MAIN BUTTON (tap = pause/resume, hold = end) ─── */
+        /* ─── MAIN BUTTON (tap = pause/resume, hold = end) — state colors ─── */
         .main-btn-wrap {
             position: relative; width: 128px; height: 128px;
             display: flex; align-items: center; justify-content: center;
             user-select: none;
-            -webkit-user-select: none;       
-            -webkit-touch-callout: none;     
-            touch-action: none; 
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: none;
         }
         .hold-ring {
             position: absolute; inset: 0; border-radius: 50%;
             background: transparent;
             -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
             mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-             pointer-events: none;           
+            pointer-events: none;
             -webkit-touch-callout: none;
             user-select: none;
             -webkit-user-select: none;
@@ -196,9 +210,9 @@
         .main-btn {
             width: 96px; height: 96px; border-radius: 50%; border: none;
             color: #fff; font-size: 32px; cursor: pointer; user-select: none;
-            -webkit-user-select: none;       
-            -webkit-touch-callout: none;     
-            touch-action: none;   
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: none;
             display: flex; align-items: center; justify-content: center;
             background: var(--error);
             box-shadow: 0 10px 30px rgba(239,68,68,0.35);
@@ -215,14 +229,16 @@
             margin-top: 14px; font-size: 11px; font-weight: 700;
             color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 1.2px;
             text-align: center;
-             user-select: none;               
-            -webkit-user-select: none;       
-            -webkit-touch-callout: none;   
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
 
-        /* ─── COUNTDOWN ─── */
+        /* ─── COUNTDOWN — ORANGE ─── */
         .countdown-overlay {
             position: absolute; inset: 0; background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             display: none; flex-direction: column; align-items: center; justify-content: center;
             z-index: 300;
         }
@@ -242,13 +258,20 @@
         .overlay {
             position: absolute; inset: 0; background: rgba(0,0,0,0.4);
             display: none; align-items: flex-end; z-index: 200;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
         }
         .overlay.show { display: flex; }
         .sheet {
-            width: 100%; background: var(--bg);
-            border-radius: 24px 24px 0 0; padding: 24px 20px;
+            width: 100%;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-top: 1px solid rgba(255,255,255,0.95);
+            border-radius: 24px 24px 0 0;
+            padding: 24px 20px;
+            padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
             max-height: 90%; overflow-y: auto;
             animation: slideUp 0.25s ease;
+            box-shadow: 0 -8px 28px rgba(15,23,42,0.12);
         }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         .sheet-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
@@ -260,8 +283,12 @@
             margin-bottom: 4px;
         }
         .stat-box {
-            background: var(--surface); border: 1px solid var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.95);
             border-radius: var(--radius-md); padding: 14px 8px; text-align: center;
+            box-shadow: 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .stat-big {
             font-size: 18px; font-weight: 700; color: var(--text-primary);
@@ -276,8 +303,13 @@
         }
         .run-card {
             display: flex; align-items: center; gap: 12px;
-            padding: 14px; background: var(--surface);
-            border: 1px solid var(--border); border-radius: var(--radius-md);
+            padding: 14px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.95);
+            border-radius: var(--radius-md);
+            box-shadow: 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .run-emoji { font-size: 22px; }
         .run-info { flex: 1; }
@@ -288,8 +320,10 @@
             margin-top: 3px; font-variant-numeric: tabular-nums;
         }
         .run-delete {
-            width: 30px; height: 30px; border-radius: 50%; background: #fff1f2;
-            border: 1px solid #fecaca; color: var(--error); cursor: pointer;
+            width: 30px; height: 30px; border-radius: 50%;
+            background: linear-gradient(145deg, rgba(254,226,226,0.95) 0%, rgba(254,202,202,0.9) 100%);
+            border: 1px solid rgba(239,68,68,0.45);
+            color: var(--error); cursor: pointer;
             display: flex; align-items: center; justify-content: center; font-size: 14px;
         }
         .empty-state {
@@ -307,63 +341,101 @@
         /* ─── SUMMARY rows ─── */
         .summary-row {
             display: flex; justify-content: space-between; padding: 12px 0;
-            border-bottom: 1px solid var(--border); font-size: 14px;
+            border-bottom: 1px dashed rgba(226,232,240,0.85); font-size: 14px;
         }
         .summary-row:last-of-type { border-bottom: none; }
         .summary-label { color: var(--text-secondary); font-weight: 500; }
         .summary-value { font-weight: 700; }
         .input-field {
-            width: 100%; padding: 14px; border: 1px solid var(--border);
+            width: 100%; padding: 14px;
+            border: 1px solid rgba(226,232,240,0.9);
             border-radius: var(--radius-md); font-size: 18px; font-weight: 700;
-            text-align: center; background: var(--surface); color: var(--text-primary);
+            text-align: center;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text-primary);
             margin-top: 6px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 1px 2px rgba(15,23,42,0.04);
         }
         .input-field:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
         .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
         .btn-primary {
-            background: var(--accent); color: #fff; border: none;
+            background: linear-gradient(135deg, #fb923c 0%, var(--accent) 100%);
+            color: #fff; border: 1px solid rgba(255,255,255,0.15);
             border-radius: var(--radius-md); padding: 15px;
             font-size: 15px; font-weight: 700; cursor: pointer;
+            box-shadow: 0 6px 16px rgba(249,115,22,0.30), inset 0 1px 0 rgba(255,255,255,0.25);
         }
         .btn-primary:disabled { opacity: 0.5; }
         .btn-secondary {
-            background: var(--surface); color: var(--text-primary);
-            border: 1px solid var(--border); border-radius: var(--radius-md);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            border: 1px solid rgba(226,232,240,0.9);
+            border-radius: var(--radius-md);
             padding: 15px; font-size: 15px; font-weight: 700; cursor: pointer;
+            box-shadow: 0 2px 8px rgba(15,23,42,0.05);
         }
         .section-label {
             font-size: 11px; font-weight: 700; color: var(--text-secondary);
             text-transform: uppercase; letter-spacing: 0.8px;
         }
 
-        /* ─── TYPE GRID (in guided runs) ─── */
+        /* ─── TYPE GRID (in guided runs) — glass, active orange ─── */
         .type-grid {
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
         }
         .type-chip {
             padding: 12px 6px; text-align: center; border-radius: var(--radius-md);
-            border: 1px solid var(--border); background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.95);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             cursor: pointer; font-size: 11px; font-weight: 600; color: var(--text-primary);
             transition: all 0.15s; user-select: none;
+            box-shadow: 0 2px 6px rgba(15,23,42,0.04), inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .type-chip .emoji { display: block; font-size: 22px; margin-bottom: 6px; }
         .type-chip.active {
             border-color: var(--accent); background: #fff7ed; color: var(--accent);
-            box-shadow: 0 0 0 2px rgba(249,115,22,0.15);
+            box-shadow: 0 0 0 2px rgba(249,115,22,0.15), 0 4px 10px rgba(249,115,22,0.15);
         }
         .type-chip:active { transform: scale(0.96); }
 
         /* ─── Toast ─── */
         .toast {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            background: var(--success); color: #fff; padding: 10px 22px;
+            background: rgba(16,185,129,0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 6px 20px rgba(16,185,129,0.35);
+            color: #fff; padding: 10px 22px;
             border-radius: var(--radius-full); font-size: 13px; font-weight: 600;
             z-index: 1000; opacity: 0; pointer-events: none;
             transition: opacity 0.3s; max-width: 90%; text-align: center;
         }
         .toast.show { opacity: 1; }
-        .toast.warning { background: var(--warning); color: #1a1a1a; }
-        .toast.error { background: var(--error); }
+        .toast.warning { background: rgba(245,158,11,0.95); color: #1a1a1a; }
+        .toast.error { background: rgba(239,68,68,0.95); }
+
+        /* 📱 Mobile full-screen */
+        @media (max-width: 480px) {
+            body {
+                padding: 0; align-items: stretch;
+                background:
+                    radial-gradient(circle at 15% 5%, rgba(125,211,252,0.28), transparent 45%),
+                    radial-gradient(circle at 85% 95%, rgba(253,186,116,0.28), transparent 50%),
+                    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95), rgba(238,242,247,0.95) 60%),
+                    #eef2f6;
+            }
+            .app-shell {
+                max-width: 100%; width: 100%;
+                height: 100dvh; max-height: none;
+                border-radius: 0; border: none; box-shadow: none;
+            }
+        }
     </style>
     <link rel="stylesheet" href="aura-loader.css" />
 </head>
@@ -595,7 +667,7 @@
     // ─── Audio (Web Audio API — no files needed) ───
     let audioCtx = null;
     let lastMilestoneKm = 0;
-        // ─── Route + Elevation tracking ───
+    // ─── Route + Elevation tracking ───
     let routeData = [];
     let lastRoutePush = 0;
     let elevationGain = 0;
@@ -603,7 +675,7 @@
     let maxAlt = null;
     let minAlt = null;
     let lastAltPos = null;
-    const ROUTE_INTERVAL_MS = 10000;   // 10 sec
+    const ROUTE_INTERVAL_MS = 10000;
 
     function initAudio() {
         try {
@@ -878,7 +950,6 @@
             </div>
             <button class="run-delete" data-id="${run._id}">🗑️</button>
         `;
-                // 🆕 Card click → detail page
         card.style.cursor = 'pointer';
         card.addEventListener('click', (e) => {
             if (e.target.closest('.run-delete')) return;
@@ -914,14 +985,13 @@
     }
 
     // ─── GPS ───
-       function startGPS() {
+    function startGPS() {
         if (!('geolocation' in navigator)) return;
         gpsWatchId = navigator.geolocation.watchPosition(
             pos => {
                 const { latitude, longitude, accuracy, altitude } = pos.coords;
                 if (accuracy > 50) return;
 
-                // Distance accumulate
                 if (lastPos && state === 'running') {
                     const d = haversine(lastPos.lat, lastPos.lon, latitude, longitude);
                     if (d > 0.002 && d < 0.2) {
@@ -930,16 +1000,15 @@
                     }
                 }
 
-                // 🆕 Elevation tracking (filtered)
                 if (altitude != null && !isNaN(altitude)) {
                     if (maxAlt === null || altitude > maxAlt) maxAlt = altitude;
                     if (minAlt === null || altitude < minAlt) minAlt = altitude;
 
                     if (lastAltPos && gpsDistance >= 0.01) {
                         const distSinceLast = gpsDistance - lastAltPos.dist;
-                        if (distSinceLast > 0.005) {                  // 5m+ moved
+                        if (distSinceLast > 0.005) {
                             const change = altitude - lastAltPos.alt;
-                            if (Math.abs(change) > 3) {               // 3m threshold
+                            if (Math.abs(change) > 3) {
                                 if (change > 0) elevationGain += change;
                                 else            elevationLoss += Math.abs(change);
                                 lastAltPos = { alt: altitude, dist: gpsDistance };
@@ -950,7 +1019,6 @@
                     }
                 }
 
-                // 🆕 Route data push (every 10 sec, or first point)
                 const now = Date.now();
                 if (state === 'running' && (routeData.length === 0 || now - lastRoutePush >= ROUTE_INTERVAL_MS)) {
                     routeData.push({
@@ -1004,7 +1072,7 @@
         });
     }
 
-    // ─── Countdown (with sounds) ───
+    // ─── Countdown ───
     function runCountdown() {
         return new Promise(resolve => {
             let n = 3;
@@ -1095,7 +1163,7 @@
         showToast('🏃 Run started!');
     }
 
-    // ─── Pause / Resume (with sounds) ───
+    // ─── Pause / Resume ───
     function togglePause() {
         if (state === 'running') {
             state = 'paused';
@@ -1124,7 +1192,7 @@
     function holdStart(e) {
         if (state !== 'running' && state !== 'paused') return;
         e.preventDefault();
-        e.stopPropagation(); 
+        e.stopPropagation();
         isHolding = true;
         holdEnded = false;
         pressStart = Date.now();
@@ -1194,7 +1262,6 @@
         summaryCalories.textContent = calcCalories(sec) + ' kcal';
         summaryDistance.value = gpsDistance > 0.01 ? gpsDistance.toFixed(2) : '';
 
-               // 🆕 Push last GPS point before ending
         if (lastPos) {
             routeData.push({
                 lat: lastPos.lat,

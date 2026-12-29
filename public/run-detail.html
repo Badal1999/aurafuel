@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>⚡ auraFuel · Run Details</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- Run detail page: map, splits and charts for one recorded run. -->
     <style>
         :root {
             --bg: #ffffff;
@@ -15,6 +14,8 @@
             --text-secondary: #8c8c8c;
             --text-tertiary: #b0b0b0;
             --accent: #f97316;
+            --water-1: #38bdf8;
+            --water-2: #0284c7;
             --success: #10b981;
             --warning: #f59e0b;
             --error: #ef4444;
@@ -25,26 +26,43 @@
         * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-            background: #f5f5f5; color: var(--text-primary);
+            background:
+                radial-gradient(circle at 15% 5%, rgba(125,211,252,0.28), transparent 45%),
+                radial-gradient(circle at 85% 95%, rgba(253,186,116,0.28), transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95), rgba(238,242,247,0.95) 60%),
+                #eef2f6;
+            color: var(--text-primary);
             display: flex; justify-content: center; align-items: center;
-            min-height: 100vh; padding: 16px;
+            min-height: 100vh; min-height: 100dvh; padding: 16px;
         }
         .app-shell {
             width: 100%; max-width: 420px; height: 720px; max-height: calc(100dvh - 32px);
-            background: var(--bg); border-radius: 24px; overflow: hidden;
-            box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-radius: 24px; overflow: hidden;
+            box-shadow:
+                0 24px 60px rgba(15,23,42,0.18),
+                0 4px 14px rgba(15,23,42,0.08),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.6);
             display: flex; flex-direction: column; position: relative;
         }
 
         /* Header */
         .header {
             display: flex; align-items: center; gap: 12px;
-            padding: 16px 20px 12px 20px; border-bottom: 1px solid var(--border);
+            padding: 16px 20px 12px 20px;
+            padding-top: calc(16px + env(safe-area-inset-top, 0px));
+            border-bottom: 1px solid rgba(0,0,0,0.05);
             flex-shrink: 0;
         }
         .back-btn {
-            width: 38px; height: 38px; border-radius: 50%; background: var(--surface);
-            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow: 0 2px 8px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+            display: flex; align-items: center; justify-content: center;
             cursor: pointer; font-size: 18px;
         }
         .header-title { font-size: 17px; font-weight: 700; }
@@ -66,9 +84,11 @@
         }
         .run-emoji-big {
             font-size: 32px; width: 52px; height: 52px;
-            background: #fff7ed; border-radius: 16px;
+            background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%);
+            border-radius: 16px;
             display: flex; align-items: center; justify-content: center;
             border: 1px solid rgba(249,115,22,0.15);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 6px rgba(249,115,22,0.08);
         }
         .run-title {
             font-size: 20px; font-weight: 800; letter-spacing: -0.3px;
@@ -84,7 +104,8 @@
             border-radius: var(--radius-md);
             margin-bottom: 20px;
             overflow: hidden;
-            border: 1px solid var(--border);
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow: 0 4px 16px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
             position: relative;
             z-index: 1;
         }
@@ -93,8 +114,10 @@
         }
         .map-placeholder {
             width: 100%; height: 200px;
-            background: linear-gradient(135deg, #f5f5f5, #fafafa);
-            border: 1px dashed var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px dashed rgba(226,232,240,0.9);
             border-radius: var(--radius-md);
             margin-bottom: 20px;
             display: flex; flex-direction: column;
@@ -127,13 +150,17 @@
             margin-bottom: 10px;
         }
 
-        /* Stats grid 2x2 */
+        /* Stats grid 2x2 — glass */
         .stats-grid {
             display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
         }
         .stat-box {
-            background: var(--surface); border: 1px solid var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.95);
             border-radius: var(--radius-md); padding: 14px 12px;
+            box-shadow: 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .stat-big {
             font-size: 20px; font-weight: 800; color: var(--text-primary);
@@ -149,13 +176,17 @@
             letter-spacing: 0.6px; margin-top: 4px;
         }
 
-        /* Elevation 4 boxes */
+        /* Elevation 4 boxes — glass */
         .elev-grid {
             display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
         }
         .elev-box {
-            background: var(--surface); border: 1px solid var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.95);
             border-radius: 12px; padding: 10px 6px; text-align: center;
+            box-shadow: 0 2px 6px rgba(15,23,42,0.04), inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .elev-value {
             font-size: 14px; font-weight: 800;
@@ -171,24 +202,28 @@
         }
         .elev-empty {
             text-align: center; font-size: 12px; color: var(--text-tertiary);
-            padding: 16px; background: var(--surface);
-            border: 1px dashed var(--border); border-radius: 12px;
+            padding: 16px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            border: 1px dashed rgba(226,232,240,0.9); border-radius: 12px;
         }
 
-                /* Chart */
+        /* Chart — glass */
         .chart-box {
             width: 100%; height: 170px;
-            background: var(--surface);
-            border: 1px solid var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.95);
             border-radius: var(--radius-md);
             padding: 6px;
             position: relative;
             overflow: hidden;
+            box-shadow: 0 4px 16px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .chart-placeholder {
             width: 100%; height: 170px;
-            background: var(--surface);
-            border: 1px dashed var(--border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            border: 1px dashed rgba(226,232,240,0.9);
             border-radius: var(--radius-md);
             display: flex; align-items: center; justify-content: center;
             flex-direction: column; gap: 6px;
@@ -213,26 +248,40 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
 
-        /* Delete button */
+        /* Delete button — soft red glass */
         .btn-delete {
             width: 100%; padding: 14px;
-            background: #fff1f2; color: var(--error);
-            border: 1px solid #fecaca; border-radius: var(--radius-md);
+            background: linear-gradient(145deg, rgba(254,226,226,0.95) 0%, rgba(254,202,202,0.9) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #b91c1c;
+            border: 1px solid rgba(239,68,68,0.45);
+            border-radius: var(--radius-md);
             font-size: 14px; font-weight: 800;
             cursor: pointer; margin-top: 12px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(239,68,68,0.15);
+            transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s;
         }
-        .btn-delete:active { opacity: 0.7; }
+        .btn-delete:hover {
+            border-color: rgba(239,68,68,0.7);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 16px rgba(239,68,68,0.22);
+        }
+        .btn-delete:active { transform: scale(0.98); }
 
         /* Toast */
         .toast {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            background: var(--success); color: #fff; padding: 10px 22px;
+            background: rgba(16,185,129,0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 6px 20px rgba(16,185,129,0.35);
+            color: #fff; padding: 10px 22px;
             border-radius: var(--radius-full); font-size: 13px; font-weight: 600;
             z-index: 9999; opacity: 0; pointer-events: none;
             transition: opacity 0.3s; max-width: 90%; text-align: center;
         }
         .toast.show { opacity: 1; }
-        .toast.error { background: var(--error); }
+        .toast.error { background: rgba(239,68,68,0.95); }
 
         /* Leaflet overrides */
         .leaflet-container {
@@ -242,6 +291,23 @@
         .leaflet-control-attribution {
             font-size: 9px !important;
             background: rgba(255,255,255,0.85) !important;
+        }
+
+        /* 📱 Mobile full-screen */
+        @media (max-width: 480px) {
+            body {
+                padding: 0; align-items: stretch;
+                background:
+                    radial-gradient(circle at 15% 5%, rgba(125,211,252,0.28), transparent 45%),
+                    radial-gradient(circle at 85% 95%, rgba(253,186,116,0.28), transparent 50%),
+                    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95), rgba(238,242,247,0.95) 60%),
+                    #eef2f6;
+            }
+            .app-shell {
+                max-width: 100%; width: 100%;
+                height: 100dvh; max-height: none;
+                border-radius: 0; border: none; box-shadow: none;
+            }
         }
     </style>
     <link rel="stylesheet" href="aura-loader.css" />
@@ -334,7 +400,7 @@
         return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
-        // ─── Haversine (for the chart) ───
+    // ─── Haversine ───
     function haversine(lat1, lon1, lat2, lon2) {
         const R = 6371;
         const toRad = d => d * Math.PI / 180;
@@ -344,7 +410,7 @@
         return 2 * R * Math.asin(Math.sqrt(a));
     }
 
-    // ─── Elevation Chart (SVG) ───
+    // ─── Elevation Chart (SVG) — ORANGE accent ───
     function renderElevationChart(route) {
         const container = document.getElementById('elevChart');
         if (!container || !route || route.length < 2) return;
@@ -354,7 +420,6 @@
         const chartW = W - padL - padR;
         const chartH = H - padT - padB;
 
-        // Cumulative distances + altitudes
         const dists = [0];
         const alts = [route[0].alt || 0];
         for (let i = 1; i < route.length; i++) {
@@ -368,21 +433,18 @@
         let maxAlt = Math.max(...alts);
         const altRange = Math.max(maxAlt - minAlt, 1);
 
-        // Map to SVG coords
         const pts = alts.map((alt, i) => ({
             x: padL + (dists[i] / totalDist) * chartW,
             y: padT + (1 - (alt - minAlt) / altRange) * chartH,
             alt, dist: dists[i]
         }));
 
-        // Paths
         const linePath = pts.map((p, i) =>
             `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`
         ).join(' ');
         const fillPath = linePath +
             ` L${(padL + chartW).toFixed(1)},${(padT + chartH).toFixed(1)} L${padL},${(padT + chartH).toFixed(1)} Z`;
 
-        // X-axis labels (distance)
         let xLabels = '';
         const numXL = 4;
         for (let i = 0; i <= numXL; i++) {
@@ -391,13 +453,11 @@
             xLabels += `<text x="${x.toFixed(1)}" y="${H - 5}" font-size="8.5" fill="#8c8c8c" text-anchor="middle" font-weight="600">${dVal.toFixed(1)}km</text>`;
         }
 
-        // Y-axis labels (elevation)
         const yLabels = `
             <text x="${padL - 4}" y="${padT + 3}" font-size="8" fill="#8c8c8c" text-anchor="end" font-weight="600">${Math.round(maxAlt)}m</text>
             <text x="${padL - 4}" y="${(padT + chartH + 3).toFixed(1)}" font-size="8" fill="#8c8c8c" text-anchor="end" font-weight="600">${Math.round(minAlt)}m</text>
         `;
 
-        // Grid lines
         let grid = '';
         for (let i = 0; i <= 4; i++) {
             const y = padT + (i / 4) * chartH;
@@ -439,7 +499,6 @@
             const relX = (clientX - rect.left) / rect.width;
             const svgX = relX * W;
 
-            // Find nearest point
             let nearest = pts[0];
             let best = Infinity;
             for (const p of pts) {
@@ -572,7 +631,7 @@
                 }
             </div>
 
-                       <!-- Elevation Chart -->
+            <!-- Elevation Chart -->
             <div class="section">
                 <div class="section-label">📈 Elevation Profile</div>
                 ${hasRoute && hasElev
@@ -588,35 +647,30 @@
             <button class="btn-delete" id="deleteBtn">🗑️ Delete This Run</button>
         `;
 
-                if (hasRoute) initMap(run.route);
+        if (hasRoute) initMap(run.route);
         if (hasRoute && hasElev) renderElevationChart(run.route);
         document.getElementById('deleteBtn').addEventListener('click', handleDelete);
     }
 
     // ─── Leaflet map ───
     function initMap(route) {
-        // Small delay to ensure container is rendered with proper width
         setTimeout(() => {
             const container = document.getElementById('routeMap');
             if (!container) return;
 
-            // Build latlngs array
             const latlngs = route.map(p => [p.lat, p.lon]);
 
-            // Init map
             leafletMap = L.map('routeMap', {
                 zoomControl: true,
                 attributionControl: true,
                 scrollWheelZoom: true
             });
 
-            // Tile layer (OSM)
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '© OpenStreetMap'
             }).addTo(leafletMap);
 
-            // Route polyline
             const polyline = L.polyline(latlngs, {
                 color: '#f97316',
                 weight: 5,
@@ -625,7 +679,6 @@
                 lineJoin: 'round'
             }).addTo(leafletMap);
 
-            // Start marker (green)
             const startIcon = L.divIcon({
                 className: '',
                 html: '<div class="map-marker start"></div>',
@@ -636,7 +689,6 @@
                 .addTo(leafletMap)
                 .bindPopup('🟢 Start');
 
-            // End marker (red)
             const endIcon = L.divIcon({
                 className: '',
                 html: '<div class="map-marker end"></div>',
@@ -647,10 +699,8 @@
                 .addTo(leafletMap)
                 .bindPopup('🔴 End');
 
-            // Fit bounds to route
             leafletMap.fitBounds(polyline.getBounds(), { padding: [24, 24] });
 
-            // Fix map render (in case hidden)
             setTimeout(() => leafletMap.invalidateSize(), 100);
         }, 50);
     }

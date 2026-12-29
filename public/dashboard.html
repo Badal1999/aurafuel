@@ -394,18 +394,54 @@
             .calorie-card { padding: 16px; }
             .calorie-consumed { font-size: 26px; }
         }
+            /* Lucide icon colours: colour-coded by meaning, matching the liquid-glass theme (Lucide inherits currentColor) */
+        [data-lucide="zap"],[data-lucide="flame"],[data-lucide="plus"]{color:#f97316}
+        [data-lucide="droplet"],[data-lucide="droplets"],[data-lucide="glass-water"],[data-lucide="refresh-cw"],[data-lucide="info"]{color:#0284c7}
+        [data-lucide="dumbbell"],[data-lucide="footprints"],[data-lucide="activity"],[data-lucide="biceps-flexed"]{color:#7c3aed}
+        [data-lucide="utensils"],[data-lucide="salad"],[data-lucide="apple"],[data-lucide="leaf"],[data-lucide="egg"],[data-lucide="wheat"]{color:#059669}
+        [data-lucide="bell"],[data-lucide="bell-ring"],[data-lucide="sun"],[data-lucide="cloud-sun"],[data-lucide="sunrise"],[data-lucide="trophy"],[data-lucide="star"],[data-lucide="sparkles"],[data-lucide="clock"]{color:#d97706}
+        [data-lucide="scale"]{color:#0d9488}
+        [data-lucide="sunset"]{color:#fb7185}
+        [data-lucide="moon"],[data-lucide="moon-star"],[data-lucide="calendar"]{color:#6366f1}
+        [data-lucide="check"],[data-lucide="check-check"],[data-lucide="circle-check"],[data-lucide="square-check-big"]{color:#059669}
+        [data-lucide="triangle-alert"],[data-lucide="circle-alert"]{color:#d97706}
+        [data-lucide="circle-x"],[data-lucide="octagon-x"],[data-lucide="octagon-alert"],[data-lucide="trash-2"],[data-lucide="log-out"]{color:#dc2626}
+        [data-lucide="heart"],[data-lucide="target"]{color:#e11d48}
+        [data-lucide="menu"],[data-lucide="house"],[data-lucide="chart-column"],[data-lucide="user"],[data-lucide="settings"],[data-lucide="search"],[data-lucide="chevron-down"],[data-lucide="chevron-right"],[data-lucide="x"]{color:#64748b}
+        /* Keep icons readable on coloured surfaces */
+        .nav-item [data-lucide]{color:#64748b}
+        .nav-item.active [data-lucide]{color:#ea580c}
+        .bolt [data-lucide],.setup-banner [data-lucide],.toast [data-lucide]{color:inherit}
+        .checklist-item.checked .check-box [data-lucide]{color:#ffffff}
+            .lucide-zap,.lucide-flame,.lucide-plus{color:#f97316}
+        .lucide-droplet,.lucide-droplets,.lucide-glass-water,.lucide-refresh-cw,.lucide-info{color:#0284c7}
+        .lucide-dumbbell,.lucide-footprints,.lucide-activity,.lucide-biceps-flexed{color:#7c3aed}
+        .lucide-utensils,.lucide-salad,.lucide-apple,.lucide-leaf,.lucide-egg,.lucide-wheat{color:#059669}
+        .lucide-bell,.lucide-bell-ring,.lucide-sun,.lucide-cloud-sun,.lucide-sunrise,.lucide-trophy,.lucide-star,.lucide-sparkles,.lucide-clock{color:#d97706}
+        .lucide-scale{color:#0d9488}
+        .lucide-sunset{color:#fb7185}
+        .lucide-moon,.lucide-moon-star,.lucide-calendar{color:#6366f1}
+        .lucide-check,.lucide-check-check,.lucide-circle-check,.lucide-square-check-big{color:#059669}
+        .lucide-triangle-alert,.lucide-circle-alert{color:#d97706}
+        .lucide-circle-x,.lucide-octagon-x,.lucide-octagon-alert,.lucide-trash-2,.lucide-log-out{color:#dc2626}
+        .lucide-heart,.lucide-target{color:#e11d48}
+        .lucide-menu,.lucide-house,.lucide-chart-column,.lucide-user,.lucide-settings,.lucide-search,.lucide-chevron-down,.lucide-chevron-right,.lucide-x{color:#64748b}
+        .nav-item .lucide{color:#64748b}
+        .nav-item.active .lucide{color:#ea580c}
+        .bolt .lucide,.setup-banner .lucide,.toast .lucide{color:inherit}
+        .checklist-item.checked .check-box .lucide{color:#ffffff}
     </style>
     <link rel="stylesheet" href="aura-loader.css" />
-</head>
+<script src="https://unpkg.com/lucide@latest"></script></head>
 <body>
-    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
+    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt"><i data-lucide="zap" width="24" height="24"></i></span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
 <div class="app-shell">
     <header class="header">
         <div class="header-left">
              <div class="avatar-circle" id="avatarLetter" role="button" aria-label="Menu">
-                       <span class="hamburger-line"></span>
-                       <span class="hamburger-line"></span>
-                       <span class="hamburger-line"></span>
+                       <span class="hamburger-line"></span><span class="hamburger-line"></span><span class="hamburger-line"></span>
+                       
+                       
             </div>
             <div class="greeting-text">
                 <div class="greeting" id="greetingTime">Good Morning</div>
@@ -413,24 +449,24 @@
             </div>
         </div>
         <div class="header-icons">
-            <div class="icon-circle" id="notificationBtn">🔔<span class="badge-dot"></span></div>
+            <div class="icon-circle" id="notificationBtn"><i data-lucide="bell" width="20" height="20"></i><span class="badge-dot"></span></div>
         </div>
         <div class="dropdown-menu" id="dropdownMenu">
-            <div class="dropdown-item" id="dropdownViewDiet">📋 View Diet Plan</div>
-            <div class="dropdown-item" id="dropdownViewSplit">🏋️ View Workout Split</div>
-            <div class="dropdown-item" id="dropdownViewRun">🏃 Start a Run</div>
-            <div class="dropdown-item" id="dropdownLogout">🚪 Logout</div>
+            <div class="dropdown-item" id="dropdownViewDiet"><i data-lucide="clipboard-list" width="18" height="18"></i> View Diet Plan</div>
+            <div class="dropdown-item" id="dropdownViewSplit"><i data-lucide="dumbbell" width="18" height="18"></i> View Workout Split</div>
+            <div class="dropdown-item" id="dropdownViewRun"><i data-lucide="footprints" width="18" height="18"></i> Start a Run</div>
+            <div class="dropdown-item" id="dropdownLogout"><i data-lucide="log-out" width="18" height="18"></i> Logout</div>
         </div>
     </header>
 
     <div class="main-content">
         <div class="setup-banner" id="setupBanner" style="display:none;">
-            ⚠️ Please create your diet plan & workout split to start tracking.
+            <i data-lucide="triangle-alert" width="18" height="18"></i> Please create your diet plan & workout split to start tracking.
         </div>
 
         <div class="calorie-card">
             <div class="calorie-header">
-                <span class="calorie-label">🔥 Calories Today</span>
+                <span class="calorie-label"><i data-lucide="flame" width="18" height="18"></i> Calories Today</span>
                 <span class="calorie-goal">Goal: <strong id="dailyGoalDisplay">—</strong> kcal</span>
             </div>
             <div class="calorie-row">
@@ -500,31 +536,31 @@
             </div>
         </div>
 
-        <div class="section-title">🍴 Today's Meals</div>
+        <div class="section-title"><i data-lucide="utensils" width="20" height="20"></i> Today's Meals</div>
         <div class="checklist" id="mealChecklist"></div>
 
         <div class="checklist-item" id="exerciseCheck">
-            <div class="check-emoji">🏋️</div>
+            <div class="check-emoji"><i data-lucide="dumbbell" width="20" height="20"></i></div>
             <div class="check-info">
                 <div class="check-name">Exercise</div>
                 <div class="check-cal">Workout completed</div>
             </div>
-            <div class="check-box" id="exerciseCheckBox">✓</div>
+            <div class="check-box" id="exerciseCheckBox"><i data-lucide="check" width="16" height="16"></i></div>
         </div>
 
         <div class="mini-card-row" style="margin-top:16px;">
             <div class="mini-card" id="waterMiniCard">
-                <div class="mini-card-icon">💧</div>
+                <div class="mini-card-icon"><i data-lucide="droplet" width="22" height="22"></i></div>
                 <div class="mini-card-value"><span id="waterCount">0</span>/8</div>
                 <div class="mini-card-label">Water Glasses</div>
             </div>
             <div class="mini-card" id="weightMiniCard">
-                <div class="mini-card-icon">⚖️</div>
+                <div class="mini-card-icon"><i data-lucide="scale" width="22" height="22"></i></div>
                 <div class="mini-card-value" id="weightValue">75</div>
                 <div class="mini-card-label">Weight (kg)</div>
             </div>
             <div class="mini-card" id="streakMiniCard">
-                <div class="mini-card-icon">🔥</div>
+                <div class="mini-card-icon"><i data-lucide="flame" width="22" height="22"></i></div>
                 <div class="mini-card-value" id="streakCount">0</div>
                 <div class="mini-card-label">Day Streak</div>
             </div>
@@ -532,13 +568,13 @@
     </div>
 
     <div class="bottom-nav">
-        <a href="dashboard.html" class="nav-item active"><span class="nav-icon">🏠</span><span>Home</span></a>
-        <a href="progress.html" class="nav-item"><span class="nav-icon">📊</span><span>Progress</span></a>
-        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span><span>Profile</span></a>
+        <a href="dashboard.html" class="nav-item active"><span class="nav-icon"><i data-lucide="house" width="20" height="20"></i></span><span>Home</span></a>
+        <a href="progress.html" class="nav-item"><span class="nav-icon"><i data-lucide="chart-column" width="20" height="20"></i></span><span>Progress</span></a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon"><i data-lucide="user" width="20" height="20"></i></span><span>Profile</span></a>
     </div>
 </div>
 
-<div class="toast" id="toast">✅ Updated!</div>
+<div class="toast" id="toast"><i data-lucide="square-check-big" width="18" height="18"></i> Updated!</div>
 
 <script>
 (function() {
@@ -588,9 +624,9 @@
     const firstName = currentUser.fullName?.split(' ')[0] || 'User';
     userNameDisplay.textContent = firstName;
     const hour = new Date().getHours();
-    if (hour < 12) greetingTime.textContent = 'Good Morning ☀️';
-    else if (hour < 17) greetingTime.textContent = 'Good Afternoon 🌤️';
-    else greetingTime.textContent = 'Good Evening 🌙';
+    if (hour < 12) greetingTime.innerHTML = 'Good Morning <i data-lucide="sun" width="20" height="20"></i>';
+    else if (hour < 17) greetingTime.innerHTML = 'Good Afternoon <i data-lucide="cloud-sun" width="20" height="20"></i>';
+    else greetingTime.innerHTML = 'Good Evening <i data-lucide="moon" width="20" height="20"></i>'; lucide.createIcons();
 
     let goal   = currentUser.goal   || 'maintenance';
     let gender = currentUser.gender || 'female';
@@ -600,7 +636,7 @@
 
     // Meal config
     const mealNames = ['breakfast', 'lunch', 'pre_workout', 'post_workout', 'dinner'];
-    const mealIcons = { breakfast: '🌅', lunch: '🌇', pre_workout: '⚡', post_workout: '🔄', dinner: '🌙' };
+    const mealIcons = { breakfast: '<i data-lucide="sunrise" width="20" height="20"></i>', lunch: '<i data-lucide="sunset" width="20" height="20"></i>', pre_workout: '<i data-lucide="zap" width="20" height="20"></i>', post_workout: '<i data-lucide="refresh-cw" width="20" height="20"></i>', dinner: '<i data-lucide="moon" width="20" height="20"></i>' };
     const prettyNameCache = {};
     mealNames.forEach(m => {
         prettyNameCache[m] = m.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -674,18 +710,18 @@
        function showSetupBanner(missing = 'both') {
         const configs = {
             both: {
-                text: '⚠️ Please create your diet plan & workout split to start tracking.',
-                toast: '⚠️ Please create your diet plan & workout split first!',
+                text: '<i data-lucide="triangle-alert" width="18" height="18"></i> Please create your diet plan & workout split to start tracking.',
+                toast: '<i data-lucide="triangle-alert" width="18" height="18"></i> Please create your diet plan & workout split first!',
                 url: 'onboarding.html'
             },
             diet: {
-                text: '⚠️ Please create your diet plan to start tracking.',
-                toast: '⚠️ Please create your diet plan first!',
+                text: '<i data-lucide="triangle-alert" width="18" height="18"></i> Please create your diet plan to start tracking.',
+                toast: '<i data-lucide="triangle-alert" width="18" height="18"></i> Please create your diet plan first!',
                 url: 'onboarding.html'
             },
             exercise: {
-                text: '🏋️ Please create your workout split to start tracking.',
-                toast: '🏋️ Please create your workout split first!',
+                text: '<i data-lucide="dumbbell" width="18" height="18"></i> Please create your workout split to start tracking.',
+                toast: '<i data-lucide="dumbbell" width="18" height="18"></i> Please create your workout split first!',
                 url: 'exercise-plan.html'
             }
         };
@@ -738,7 +774,7 @@
 
     function handleMealClick(meal) {
         if (!trackerEnabled) {
-            showToast('⚠️ Complete your diet plan first!', 'warning');
+            showToast('<i data-lucide="triangle-alert" width="18" height="18"></i> Complete your diet plan first!', 'warning');
             return;
         }
         toggleMeal(meal);
@@ -751,11 +787,11 @@
             const isChecked = cachedMealChecks.includes(meal);
             el.classList.toggle('checked', isChecked);
             el.classList.toggle('disabled', !trackerEnabled);
-            el.querySelector('.check-box').textContent = isChecked ? '✓' : '';
+            el.querySelector('.check-box').innerHTML = isChecked ? '<i data-lucide="check" width="16" height="16"></i>' : '';
         });
         exerciseCheck.classList.toggle('checked', cachedExerciseChecked);
         exerciseCheck.classList.toggle('disabled', !trackerEnabled);
-        exerciseCheckBox.textContent = cachedExerciseChecked ? '✓' : '';
+        exerciseCheckBox.innerHTML = cachedExerciseChecked ? '<i data-lucide="check" width="16" height="16"></i>' : ''; lucide.createIcons();
     }
 
     // 💧 Liquid progress update
@@ -786,7 +822,7 @@
     function toggleMeal(meal) {
         if (!trackerEnabled) return;
         if (cachedMealChecks.includes(meal)) {
-            showToast('✅ Already logged for today!', 'success');
+            showToast('<i data-lucide="square-check-big" width="18" height="18"></i> Already logged for today!', 'success');
             return;
         }
         cachedMealChecks.push(meal);
@@ -810,7 +846,7 @@
                 if (i > -1) cachedMealChecks.splice(i, 1);
                 refreshChecklistUI();
                 updateProgress();
-                showToast('❌ Sync failed, try again', 'error');
+                showToast('<i data-lucide="circle-x" width="18" height="18"></i> Sync failed, try again', 'error');
             });
     }
 
@@ -819,7 +855,7 @@
         spawnRipple(exerciseCheck, e);
         if (!trackerEnabled) return;
         if (cachedExerciseChecked) {
-            showToast('✅ Workout already logged for today!', 'success');
+            showToast('<i data-lucide="square-check-big" width="18" height="18"></i> Workout already logged for today!', 'success');
             return;
         }
         cachedExerciseChecked = true;
@@ -839,7 +875,7 @@
                 console.error('Exercise toggle sync failed:', err);
                 cachedExerciseChecked = false;
                 refreshChecklistUI();
-                showToast('❌ Sync failed, try again', 'error');
+                showToast('<i data-lucide="circle-x" width="18" height="18"></i> Sync failed, try again', 'error');
             });
     });
 
@@ -860,13 +896,13 @@
 
     waterMiniCard.addEventListener('click', () => {
         if (waterCached >= 8) {
-            showToast('💧 Goal reached for today!', 'success');
+            showToast('<i data-lucide="droplet" width="18" height="18"></i> Goal reached for today!', 'success');
             return;
         }
         waterCached++;
         pendingWaterAdds++;
         updateWaterUI(waterCached);
-        showToast('💧 +1 Water Glass!');
+        showToast('<i data-lucide="droplet" width="18" height="18"></i> +1 Water Glass!');
 
         clearTimeout(waterSyncTimer);
         waterSyncTimer = setTimeout(async () => {
@@ -880,7 +916,7 @@
                         body: JSON.stringify({ date: today })
                     });
                 } catch (e) {
-                    showToast('❌ Water sync failed', 'error');
+                    showToast('<i data-lucide="circle-x" width="18" height="18"></i> Water sync failed', 'error');
                 }
             }
         }, 800);
@@ -933,7 +969,7 @@
                     notify('❌ Meal Missed', msg);
                     const nextMeal = getNextUpcomingMeal();
                     if (nextMeal) {
-                        setTimeout(() => showToast(`🔔 Don't miss ${mealWindows[nextMeal].name}!`, 'warning'), 2000);
+                        setTimeout(() => showToast(`<i data-lucide="bell" width="20" height="20"></i> Don't miss ${mealWindows[nextMeal].name}!`, 'warning'), 2000);
                     }
                 }
             }
@@ -963,7 +999,7 @@
     }
 
     function showToast(msg, type = 'success') {
-        toast.textContent = msg;
+        toast.innerHTML = msg; lucide.createIcons();
         toast.className = 'toast';
         if (type === 'warning') toast.classList.add('warning');
         if (type === 'error') toast.classList.add('error');
@@ -977,14 +1013,14 @@
         if (Notification.permission === 'default') {
             Notification.requestPermission().then(p => {
                 NOTIF_OK = (p === 'granted');
-                showToast(NOTIF_OK ? '🔔 Notifications enabled!' : '🔕 Notifications blocked',
+                showToast(NOTIF_OK ? '<i data-lucide="bell" width="20" height="20"></i> Notifications enabled!' : '<i data-lucide="bell-off" width="18" height="18"></i> Notifications blocked',
                           NOTIF_OK ? 'success' : 'warning');
             });
         } else if (Notification.permission === 'granted') {
             NOTIF_OK = true;
-            showToast('🔔 Notifications already enabled');
+            showToast('<i data-lucide="bell" width="20" height="20"></i> Notifications already enabled');
         } else {
-            showToast('🔕 Enable notifications in browser settings', 'warning');
+            showToast('<i data-lucide="bell-off" width="18" height="18"></i> Enable notifications in browser settings', 'warning');
         }
     });
 
@@ -1066,7 +1102,7 @@
         cachedExerciseChecked = exerciseChecked;
         waterCached = glasses;
 
-        buildChecklistOnce();
+        buildChecklistOnce(); lucide.createIcons();
         refreshChecklistUI();
         updateProgress(true);
         updateWaterUI(glasses);
@@ -1075,9 +1111,20 @@
 
         startMealReminderSystem();
         startWaterReminder();
-    })();
+    })().finally(() => { window.__auraDashboardDone = true; if (window.auraHidePageLoader) auraHidePageLoader(); });
 })();
 </script>
-    <script src="aura-loader.js"></script>
-</body>
+    <script>
+    // Keep the loader up until dashboard data is rendered: aura-loader.js auto-hides on window load, so suppress only that registration while it loads; the INIT finally above hides it after render (or on error).
+    window.__auraOrigAddEventListener = window.addEventListener;
+    window.addEventListener = function (type, listener, options) { if (type !== 'load') window.__auraOrigAddEventListener.call(window, type, listener, options); };
+</script>
+<script src="aura-loader.js"></script>
+<script>
+    window.addEventListener = window.__auraOrigAddEventListener;
+    delete window.__auraOrigAddEventListener;
+    if (window.__auraDashboardDone && window.auraHidePageLoader) auraHidePageLoader();
+    setTimeout(function () { if (window.auraHidePageLoader) auraHidePageLoader(); }, 15000);
+</script>
+<script>lucide.createIcons();</script></body>
 </html>

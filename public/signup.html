@@ -355,7 +355,23 @@
         .toast.show {
             opacity: 1;
         }
-        /* 📱 Mobile full-screen */
+        /* Lucide icons (same style as dashboard/progress/profile) */
+.lucide { width: 1em; height: 1em; vertical-align: -0.125em; flex-shrink: 0; }
+.lucide[data-lucide="zap"], .lucide[data-lucide="footprints"] { color: #f97316; }
+.lucide[data-lucide="mail"], .lucide[data-lucide="user"], .lucide[data-lucide="scale"], .lucide[data-lucide="mars"], .lucide[data-lucide="smartphone"] { color: #0284c7; }
+.lucide[data-lucide="dumbbell"] { color: #7c3aed; }
+.lucide[data-lucide="venus"] { color: #ec4899; }
+.lucide[data-lucide="check"] { color: #059669; }
+.lucide[data-lucide="hourglass"], .lucide[data-lucide="triangle-alert"] { color: #d97706; }
+.lucide[data-lucide="x"], .lucide[data-lucide="lock"] { color: #dc2626; }
+.lucide[data-lucide="arrow-left"], .lucide[data-lucide="eye"], .lucide[data-lucide="eye-off"] { color: #475569; }
+.submit-btn .lucide[data-lucide="zap"], .submit-btn .lucide[data-lucide="hourglass"] { color: #7c2d12; }
+.submit-btn .lucide[data-lucide="lock"] { color: #991b1b; }
+.toast .lucide { margin-right: 0.35em; }
+.toast .lucide[data-lucide="check"] { color: #064e3b; }
+.toast .lucide[data-lucide="x"], .toast .lucide[data-lucide="lock"] { color: #7f1d1d; }
+.toast .lucide[data-lucide="triangle-alert"] { color: #451a03; }
+/* 📱 Mobile full-screen */
         @media (max-width: 480px) {
             body {
                 padding: 0;
@@ -374,16 +390,17 @@
         }
     </style>
     <link rel="stylesheet" href="aura-loader.css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
+    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt"><i data-lucide="zap"></i></span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
     <div class="app-shell">
         <header class="header">
             <a href="index.html" class="logo-section">
-                <span class="logo-icon">⚡</span>
+                <span class="logo-icon"><i data-lucide="zap"></i></span>
                 <span class="logo-text"><span class="thin">aura</span>Fuel</span>
             </a>
-            <a href="index.html" class="back-btn">←</a>
+            <a href="index.html" class="back-btn"><i data-lucide="arrow-left"></i></a>
         </header>
         <main class="form-section">
             <div class="form-header">
@@ -393,15 +410,15 @@
             <div class="input-group">
                 <label class="input-label">Full Name</label>
                 <input type="text" class="input-field" id="fullName" placeholder="Enter your full name" autocomplete="name">
-                <span class="input-icon">👤</span>
+                <span class="input-icon"><i data-lucide="user"></i></span>
                 <p class="error-msg" id="nameError">Please enter your full name</p>
             </div>
             <div class="two-col">
                 <div class="input-group">
                     <label class="input-label">Gender</label>
                     <div class="gender-selector" id="genderSelector">
-                        <div class="gender-option selected" data-gender="female">♀️ Female</div>
-                        <div class="gender-option" data-gender="male">♂️ Male</div>
+                        <div class="gender-option selected" data-gender="female"><i data-lucide="venus"></i> Female</div>
+                        <div class="gender-option" data-gender="male"><i data-lucide="mars"></i> Male</div>
                     </div>
                 </div>
                 <div class="input-group">
@@ -413,7 +430,7 @@
             <div class="input-group">
                 <label class="input-label">Email Address</label>
                 <input type="email" class="input-field" id="email" placeholder="you@example.com" autocomplete="email">
-                <span class="input-icon">✉️</span>
+                <span class="input-icon"><i data-lucide="mail"></i></span>
                 <p class="error-msg" id="emailError">Please enter a valid email</p>
             </div>
             <div class="input-group">
@@ -427,18 +444,18 @@
             <div class="input-group">
                 <label class="input-label">Password</label>
                 <input type="password" class="input-field" id="password" placeholder="Min. 6 characters" autocomplete="new-password">
-                <span class="input-icon clickable" id="passwordToggle">👁️</span>
+                <span class="input-icon clickable" id="passwordToggle"><i data-lucide="eye"></i></span>
                 <p class="error-msg" id="passwordError">Password must be at least 6 characters</p>
             </div>
             <div class="input-group">
                 <label class="input-label">Your Goal</label>
                 <div class="goal-selector" id="goalSelector">
-                    <div class="goal-option selected" data-goal="weight_loss"><span class="goal-emoji">🏃‍♀️</span>Weight Loss</div>
-                    <div class="goal-option" data-goal="maintenance"><span class="goal-emoji">⚖️</span>Maintenance</div>
-                    <div class="goal-option" data-goal="muscle_gain"><span class="goal-emoji">💪</span>Muscle Gain</div>
+                    <div class="goal-option selected" data-goal="weight_loss"><span class="goal-emoji"><i data-lucide="footprints"></i></span>Weight Loss</div>
+                    <div class="goal-option" data-goal="maintenance"><span class="goal-emoji"><i data-lucide="scale"></i></span>Maintenance</div>
+                    <div class="goal-option" data-goal="muscle_gain"><span class="goal-emoji"><i data-lucide="dumbbell"></i></span>Muscle Gain</div>
                 </div>
             </div>
-            <button class="submit-btn" id="submitBtn">⚡ Create Account</button>
+            <button class="submit-btn" id="submitBtn"><i data-lucide="zap"></i> Create Account</button>
         </main>
     </div>
     <div class="toast" id="toast"></div>
@@ -475,7 +492,7 @@
 
         passwordToggle.addEventListener('click', function() {
             passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
-            this.textContent = passwordInput.type === 'password' ? '👁️' : '🙈';
+            this.innerHTML = passwordInput.type === 'password' ? '<i data-lucide="eye"></i>' : '<i data-lucide="eye-off"></i>'; if (window.lucide) lucide.createIcons();
         });
 
         mobileInput.addEventListener('input', function() {
@@ -563,7 +580,7 @@
         }
 
         function showToast(msg, ok = true) {
-            toast.textContent = msg;
+            const auraToastIcon = msg.startsWith('✅') ? 'check' : msg.startsWith('🔒') ? 'lock' : (msg.startsWith('⚠') ? 'triangle-alert' : (ok ? 'check' : 'x')); toast.innerHTML = '<i data-lucide="' + auraToastIcon + '"></i>'; toast.appendChild(document.createTextNode(msg.replace(/^(✅|❌|🔒|⚠️|⚠) /, ''))); if (window.lucide) lucide.createIcons();
             toast.style.background = ok ? 'rgba(16,185,129,0.95)' : 'rgba(239,68,68,0.95)';
             toast.classList.add('show');
             setTimeout(() => toast.classList.remove('show'), 2500);
@@ -581,11 +598,11 @@
         submitBtn.addEventListener('click', function(e) {
             e.preventDefault();
             submitBtn.disabled = true;
-            if(window.auraBtnLoading)auraBtnLoading(submitBtn,true);else submitBtn.textContent = '⏳ Creating...';
+            if(window.auraBtnLoading)auraBtnLoading(submitBtn,true);else submitBtn.innerHTML = '<i data-lucide="hourglass"></i> Creating...'; if (window.lucide) lucide.createIcons();
 
             if (!validateForm()) {
                 submitBtn.disabled = false;
-                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
+                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Create Account'; if (window.lucide) lucide.createIcons();
                 showToast('Please fix the errors above', false);
                 return;
             }
@@ -593,7 +610,7 @@
             if (!otpSent) {
                 showToast('Please verify your email with OTP first', false);
                 submitBtn.disabled = false;
-                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
+                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Create Account'; if (window.lucide) lucide.createIcons();
                 return;
             }
 
@@ -601,7 +618,7 @@
             if (otp.length !== 6) {
                 document.getElementById('otpError').classList.add('show');
                 submitBtn.disabled = false;
-                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
+                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Create Account'; if (window.lucide) lucide.createIcons();
                 return;
             }
 
@@ -630,17 +647,18 @@
                 } else {
                     showToast(data.message || 'Registration failed', false);
                     submitBtn.disabled = false;
-                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Create Account'; if (window.lucide) lucide.createIcons();
                 }
             })
             .catch(err => {
                 console.error('Error:', err);
                 showToast('Server error. Try again.', false);
                 submitBtn.disabled = false;
-                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Create Account';
+                if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Create Account'; if (window.lucide) lucide.createIcons();
             });
         });
     </script>
     <script src="aura-loader.js"></script>
+<script>if (window.lucide) lucide.createIcons();</script>
 </body>
 </html>

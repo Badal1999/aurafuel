@@ -50,6 +50,7 @@ router.get('/latest', auth, async (req, res) => {
         const latest = await Exercise.findOne({ user: req.user._id })
             .sort({ createdAt: -1 });
 
+
         res.json({ exercise: latest });
     } catch (error) {
         console.error('Exercise fetch error:', error.message);

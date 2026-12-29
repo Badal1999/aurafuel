@@ -254,15 +254,33 @@
         @media (max-width: 380px) {
             .card { padding: 12px; }
         }
+            /* Lucide icon colours: colour-coded by meaning, matching the liquid-glass theme (Lucide inherits currentColor) */
+        [data-lucide],.lucide{width:1em;height:1em;vertical-align:-0.125em}
+        [data-lucide="zap"],[data-lucide="flame"],[data-lucide="plus"],.lucide-zap,.lucide-flame,.lucide-plus{color:#f97316}
+        [data-lucide="droplet"],[data-lucide="droplets"],[data-lucide="refresh-cw"],[data-lucide="info"],.lucide-droplet,.lucide-droplets,.lucide-refresh-cw,.lucide-info{color:#0284c7}
+        [data-lucide="dumbbell"],[data-lucide="footprints"],[data-lucide="activity"],.lucide-dumbbell,.lucide-footprints,.lucide-activity{color:#7c3aed}
+        [data-lucide="utensils"],[data-lucide="salad"],[data-lucide="check"],[data-lucide="circle-check"],.lucide-utensils,.lucide-salad,.lucide-check,.lucide-circle-check{color:#059669}
+        [data-lucide="bell"],[data-lucide="sun"],[data-lucide="sunrise"],[data-lucide="trophy"],.lucide-bell,.lucide-sun,.lucide-sunrise,.lucide-trophy{color:#d97706}
+        [data-lucide="scale"],.lucide-scale{color:#0d9488}
+        [data-lucide="sunset"],.lucide-sunset{color:#fb7185}
+        [data-lucide="moon"],[data-lucide="calendar"],.lucide-moon,.lucide-calendar{color:#6366f1}
+        [data-lucide="triangle-alert"],[data-lucide="circle-alert"],.lucide-triangle-alert,.lucide-circle-alert{color:#d97706}
+        [data-lucide="circle-x"],[data-lucide="log-out"],[data-lucide="trash-2"],.lucide-circle-x,.lucide-log-out,.lucide-trash-2{color:#dc2626}
+        [data-lucide="heart"],[data-lucide="target"],.lucide-heart,.lucide-target{color:#e11d48}
+        [data-lucide="trending-up"],.lucide-trending-up{color:#059669}
+        [data-lucide="house"],[data-lucide="chart-column"],[data-lucide="user"],[data-lucide="arrow-left"],[data-lucide="x"],.lucide-house,.lucide-chart-column,.lucide-user,.lucide-arrow-left,.lucide-x{color:#64748b}
+        .nav-item [data-lucide],.nav-item .lucide{color:#64748b}
+        .nav-item.active [data-lucide],.nav-item.active .lucide{color:#ea580c}
+        .toast [data-lucide],.toast .lucide,.btn-primary [data-lucide],.btn-primary .lucide{color:inherit}
     </style>
     <link rel="stylesheet" href="aura-loader.css" />
-</head>
+<script src="https://unpkg.com/lucide@latest"></script></head>
 <body>
-    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
+    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt"><i data-lucide="zap"></i></span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
 <div class="app-shell">
     <header class="header">
-        <a href="dashboard.html" class="back-btn">←</a>
-        <span class="page-title">👤 Profile</span>
+        <a href="dashboard.html" class="back-btn"><i data-lucide="arrow-left"></i></a>
+        <span class="page-title"><i data-lucide="user"></i> Profile</span>
         <div class="header-spacer"></div>
     </header>
     <div class="main-content">
@@ -273,7 +291,7 @@
         </div>
 
         <div class="card">
-            <div class="card-title">🎯 Goal & Body Stats</div>
+            <div class="card-title"><i data-lucide="target"></i> Goal & Body Stats</div>
             <div class="info-row">
                 <span class="info-label">Goal</span>
                 <span class="info-value" id="goalDisplay">—</span>
@@ -290,7 +308,7 @@
                 <span class="info-label">Daily Target</span>
                 <span class="info-value" id="dailyTargetDisplay">— kcal</span>
             </div>
-            <div class="card-title" style="margin-top:14px;">📈 Goal Progress</div>
+            <div class="card-title" style="margin-top:14px;"><i data-lucide="trending-up"></i> Goal Progress</div>
             <div class="info-row">
                 <span class="info-label">Start Weight</span>
                 <span class="info-value" id="startWeightDisplay">— kg</span>
@@ -310,19 +328,19 @@
         </div>
 
         <div class="card">
-            <div class="card-title">⚖️ Weight History <span style="font-size:10px; font-weight:600; color:#64748b; letter-spacing:0;">(last 10 entries)</span></div>
+            <div class="card-title"><i data-lucide="scale"></i> Weight History <span style="font-size:10px; font-weight:600; color:#64748b; letter-spacing:0;">(last 10 entries)</span></div>
             <div class="weight-history" id="weightHistoryContainer">
                 <div class="weight-item"><span class="weight-date">—</span><span class="weight-kg">— kg</span></div>
             </div>
         </div>
 
-        <button class="logout-btn" id="logoutBtn">🚪 Logout</button>
+        <button class="logout-btn" id="logoutBtn"><i data-lucide="log-out"></i> Logout</button>
     </div>
 
     <div class="bottom-nav">
-        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span><span>Home</span></a>
-        <a href="progress.html" class="nav-item"><span class="nav-icon">📊</span><span>Progress</span></a>
-        <a href="profile.html" class="nav-item active"><span class="nav-icon">👤</span><span>Profile</span></a>
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="house"></i></span><span>Home</span></a>
+        <a href="progress.html" class="nav-item"><span class="nav-icon"><i data-lucide="chart-column"></i></span><span>Progress</span></a>
+        <a href="profile.html" class="nav-item active"><span class="nav-icon"><i data-lucide="user"></i></span><span>Profile</span></a>
     </div>
 </div>
 
@@ -494,5 +512,5 @@
     })();
 </script>
     <script src="aura-loader.js"></script>
-</body>
+<script>if(window.lucide)lucide.createIcons();</script></body>
 </html>

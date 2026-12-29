@@ -6,7 +6,28 @@
     <title>⚡ auraFuel · Exercise Plan</title>
     <link rel="manifest" href="/manifest.json">
     <style>
-        :root {
+        /* Lucide icons (same style as dashboard/login/signup) */
+.lucide { width: 1em; height: 1em; vertical-align: -0.125em; flex-shrink: 0; }
+.lucide[data-lucide="zap"], .lucide[data-lucide="flame"], .lucide[data-lucide="footprints"], .lucide[data-lucide="target"], .lucide[data-lucide="carrot"], .lucide[data-lucide="pizza"], .lucide[data-lucide="sunset"] { color: #f97316; }
+.lucide[data-lucide="mail"], .lucide[data-lucide="user"], .lucide[data-lucide="smartphone"], .lucide[data-lucide="droplets"], .lucide[data-lucide="droplet"], .lucide[data-lucide="wind"], .lucide[data-lucide="waves"], .lucide[data-lucide="glass-water"], .lucide[data-lucide="milk"], .lucide[data-lucide="fish"], .lucide[data-lucide="snowflake"], .lucide[data-lucide="mars"], .lucide[data-lucide="cup-soda"] { color: #0284c7; }
+.lucide[data-lucide="dumbbell"], .lucide[data-lucide="dna"], .lucide[data-lucide="lock-keyhole"], .lucide[data-lucide="grape"], .lucide[data-lucide="triangle"] { color: #7c3aed; }
+.lucide[data-lucide="moon"], .lucide[data-lucide="moon-star"], .lucide[data-lucide="bed-double"] { color: #4f46e5; }
+.lucide[data-lucide="check"], .lucide[data-lucide="utensils"], .lucide[data-lucide="salad"], .lucide[data-lucide="sprout"], .lucide[data-lucide="leaf"], .lucide[data-lucide="vegan"], .lucide[data-lucide="soup"] { color: #059669; }
+.lucide[data-lucide="scale"], .lucide[data-lucide="refresh-cw"], .lucide[data-lucide="arrow-up-down"], .lucide[data-lucide="ruler"], .lucide[data-lucide="activity"] { color: #0d9488; }
+.lucide[data-lucide="bell"], .lucide[data-lucide="sun"], .lucide[data-lucide="sunrise"], .lucide[data-lucide="triangle-alert"], .lucide[data-lucide="hourglass"], .lucide[data-lucide="star"], .lucide[data-lucide="sparkles"], .lucide[data-lucide="banana"], .lucide[data-lucide="citrus"], .lucide[data-lucide="egg"], .lucide[data-lucide="sandwich"], .lucide[data-lucide="croissant"], .lucide[data-lucide="popcorn"], .lucide[data-lucide="cookie"], .lucide[data-lucide="wheat"], .lucide[data-lucide="nut"], .lucide[data-lucide="cheese"] { color: #d97706; }
+.lucide[data-lucide="x"], .lucide[data-lucide="lock"], .lucide[data-lucide="heart"], .lucide[data-lucide="heart-pulse"], .lucide[data-lucide="apple"], .lucide[data-lucide="beef"] { color: #dc2626; }
+.lucide[data-lucide="venus"], .lucide[data-lucide="cherry"], .lucide[data-lucide="ice-cream-cone"], .lucide[data-lucide="cake-slice"], .lucide[data-lucide="candy"], .lucide[data-lucide="ham"] { color: #ec4899; }
+.lucide[data-lucide="coffee"], .lucide[data-lucide="drumstick"] { color: #92400e; }
+.lucide[data-lucide="arrow-left"], .lucide[data-lucide="arrow-right"], .lucide[data-lucide="menu"], .lucide[data-lucide="eye"], .lucide[data-lucide="eye-off"], .lucide[data-lucide="home"], .lucide[data-lucide="save"], .lucide[data-lucide="calendar"], .lucide[data-lucide="clock"], .lucide[data-lucide="timer"], .lucide[data-lucide="chevron-left"], .lucide[data-lucide="chevron-right"], .lucide[data-lucide="plus"], .lucide[data-lucide="minus"], .lucide[data-lucide="info"] { color: #475569; }
+.lucide[data-lucide="clipboard-list"], .lucide[data-lucide="download"] { color: #0284c7; }
+.lucide[data-lucide="party-popper"], .lucide[data-lucide="brain"] { color: #7c3aed; }
+.lucide[data-lucide="pencil"] { color: #475569; }
+.submit-btn .lucide, #submitBtn .lucide, .cta-btn .lucide, .btn-save .lucide, .btn-primary .lucide, .btn-next .lucide, .btn-generate .lucide, .generate-btn .lucide, .continue-btn .lucide, .done-btn .lucide { color: #7c2d12; }
+.toast .lucide { margin-right: 0.35em; }
+.toast .lucide[data-lucide="check"] { color: #064e3b; }
+.toast .lucide[data-lucide="x"], .toast .lucide[data-lucide="lock"] { color: #7f1d1d; }
+.toast .lucide[data-lucide="triangle-alert"] { color: #451a03; }
+:root {
             --bg: #ffffff; --surface: #fafafa; --border: #e5e5e5;
             --text-primary: #1a1a1a; --text-secondary: #8c8c8c; --text-tertiary: #b0b0b0;
             --cta: #000000; --success: #10b981; --error: #ef4444;
@@ -95,7 +116,7 @@
                 inset 0 1px 0 rgba(255,255,255,0.95);
         }
         .split-card.selected::after, .mode-card.selected::after {
-            content: '✓'; position: absolute; top: 12px; right: 14px;
+            content: ''; width: 18px; height: 18px; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>') center/contain no-repeat;; position: absolute; top: 12px; right: 14px;
             font-size: 15px; font-weight: 700; color: #0c4a6e;
         }
         .split-icon, .mode-icon {
@@ -236,12 +257,13 @@
         }
     </style>
     <link rel="stylesheet" href="aura-loader.css" />
+<script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading">
         <div class="blob blob-sky" aria-hidden="true"></div>
         <div class="blob blob-orange" aria-hidden="true"></div>
-        <div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div>
+        <div class="brand" aria-hidden="true"><span class="bolt"><i data-lucide="zap"></i></span>auraFuel</div>
         <div class="aura-dots" aria-hidden="true">
             <span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span>
             <span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span>
@@ -253,8 +275,8 @@
 
     <div class="app-shell">
         <header class="header">
-            <a href="dashboard.html" class="back-btn">←</a>
-            <span class="page-title">🏋️ Exercise Plan</span>
+            <a href="dashboard.html" class="back-btn"><i data-lucide="arrow-left"></i></a>
+            <span class="page-title"><i data-lucide="dumbbell"></i> Exercise Plan</span>
             <div class="header-spacer"></div>
         </header>
         <div class="main-content" id="content"></div>
@@ -270,10 +292,10 @@
             const token = localStorage.getItem('aurafuel_token') || sessionStorage.getItem('aurafuel_token');
 
             const splits = [
-                { id: 'full_body', name: 'Full Body', desc: 'Train all muscles 3x/week.', icon: '🔄' },
-                { id: 'upper_lower', name: 'Upper / Lower', desc: 'Alternate upper & lower body.', icon: '↕️' },
-                { id: 'ppl', name: 'Push / Pull / Legs', desc: '6-day cycle. Best for muscle building.', icon: '🔺' },
-                { id: 'bro_split', name: 'Bro Split', desc: 'One muscle group per day. For advanced lifters.', icon: '💪' }
+                { id: 'full_body', name: 'Full Body', desc: 'Train all muscles 3x/week.', icon: '<i data-lucide="refresh-cw"></i>' },
+                { id: 'upper_lower', name: 'Upper / Lower', desc: 'Alternate upper & lower body.', icon: '<i data-lucide="arrow-up-down"></i>' },
+                { id: 'ppl', name: 'Push / Pull / Legs', desc: '6-day cycle. Best for muscle building.', icon: '<i data-lucide="triangle"></i>' },
+                { id: 'bro_split', name: 'Bro Split', desc: 'One muscle group per day. For advanced lifters.', icon: '<i data-lucide="dumbbell"></i>' },
             ];
 
             const bodyweightPool = {
@@ -470,14 +492,14 @@
             let selectedSplit = null;
             let selectedMode = null;
 
-            async function fetchLatestExercisePlan() {
+            async function fetchLatestExercisePlan() { const controller = new AbortController(); const timeoutId = setTimeout(() => controller.abort(), 8000);
                 try {
-                    const res = await fetch('/api/exercise/latest', {
+                    const res = await fetch('/api/exercise/latest', { signal: controller.signal,
                         headers: { 'Authorization': `Bearer ${token}` }
                     });
-                    const data = await res.json();
+                    clearTimeout(timeoutId); const data = await res.json();
                     return data.exercise;
-                } catch (err) {
+                } catch (err) { clearTimeout(timeoutId);
                     console.error('Failed to fetch latest exercise:', err);
                     return null;
                 }
@@ -488,14 +510,14 @@
                 const goalLabels = { weight_loss: 'Fat Loss', muscle_gain: 'Muscle Gain', maintenance: 'Maintenance' };
 
                 container.innerHTML = `
-                    <button class="btn-ghost" style="margin-bottom:10px;" id="backToSplits">← Change Split</button>
-                    <button class="btn-anatomy" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='anatomy.html'">🧬 Show Your Body Anatomy</button>
+                    <button class="btn-ghost" style="margin-bottom:10px;" id="backToSplits"><i data-lucide="arrow-left"></i> Change Split</button>
+                    <button class="btn-anatomy" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='anatomy.html'"><i data-lucide="dna"></i> Show Your Body Anatomy</button>
                     <div class="user-banner">
-                        <div>👤 <span>${currentUser.fullName}</span></div>
-                        <div>🎯 <span>${goalLabels[plan.goal] || goalLabels[goal]}</span></div>
-                        <div>⚖️ <span>${weight} kg</span></div>
+                        <div><i data-lucide="user"></i><span>${currentUser.fullName}</span></div>
+                        <div><i data-lucide="target"></i><span>${goalLabels[plan.goal] || goalLabels[goal]}</span></div>
+                        <div><i data-lucide="scale"></i><span>${weight} kg</span></div>
                     </div>
-                    <h2 class="section-title">🏋️ ${splitName} · ${modeName} · ${goalLabels[plan.goal] || goalLabels[goal]}</h2>
+                    <h2 class="section-title"><i data-lucide="dumbbell"></i> ${splitName} · ${modeName} · ${goalLabels[plan.goal] || goalLabels[goal]}</h2>
                     <div class="weekly-grid">
                         ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day,i) => {
                             const val = plan.schedule[i];
@@ -505,17 +527,17 @@
                     </div>
                     ${plan.workouts.map(w => `
                         <div class="exercise-card" style="margin-bottom:16px;">
-                            <div class="exercise-name">💪 ${w.name}</div>
-                            <div class="exercise-detail"><strong>🔥 Warm-Up:</strong> ${w.warmup}</div>
+                            <div class="exercise-name"><i data-lucide="dumbbell"></i> ${w.name}</div>
+                            <div class="exercise-detail"><strong><i data-lucide="flame"></i> Warm-Up:</strong> ${w.warmup}</div>
                             ${w.main.map(e => `<div class="exercise-detail" style="margin-top:6px;">• ${e.name} – ${e.sets} (Rest: ${e.rest})</div>`).join('')}
-                            <div class="exercise-detail" style="margin-top:6px;"><strong>🧘 Cool Down:</strong> ${w.cooldown}</div>
+                            <div class="exercise-detail" style="margin-top:6px;"><strong><i data-lucide="leaf"></i> Cool Down:</strong> ${w.cooldown}</div>
                         </div>
                     `).join('')}
                     <p style="font-size:11px; color:var(--text-tertiary); margin-top:4px;">Perform the corresponding workout on each day as shown in the schedule above.</p>
-                    <button class="btn" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='dashboard.html'">⚡ Go to Dashboard</button>
+                    <button class="btn" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='dashboard.html'"><i data-lucide="zap"></i> Go to Dashboard</button>
                 `;
 
-                document.getElementById('backToSplits').addEventListener('click', () => {
+                if (window.lucide) lucide.createIcons(); document.getElementById('backToSplits').addEventListener('click', () => {
                     renderSelectSplit();
                 });
             }
@@ -535,7 +557,7 @@
                             </div>
                         `).join('')}
                     </div>
-                    <button class="btn" id="continueSplitBtn" disabled>⚡ Continue</button>
+                    <button class="btn" id="continueSplitBtn" disabled><i data-lucide="zap"></i> Continue</button>
                 `;
                 document.querySelectorAll('.split-card').forEach(card => {
                     card.addEventListener('click', function() {
@@ -545,7 +567,7 @@
                         document.getElementById('continueSplitBtn').disabled = false;
                     });
                 });
-                document.getElementById('continueSplitBtn').addEventListener('click', () => renderModeSelection(selectedSplit));
+                if (window.lucide) lucide.createIcons(); document.getElementById('continueSplitBtn').addEventListener('click', () => renderModeSelection(selectedSplit));
             }
 
             function renderModeSelection(splitId) {
@@ -555,16 +577,16 @@
                     <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">How do you want to train ${splitName}?</p>
                     <div class="mode-cards" id="modeCards">
                         <div class="mode-card" data-mode="bodyweight">
-                            <div class="mode-icon">🏠</div>
+                            <div class="mode-icon"><i data-lucide="home"></i></div>
                             <div class="mode-info"><div class="mode-name">Bodyweight</div><div class="mode-desc">No equipment – train at home or outdoors.</div></div>
                         </div>
                         <div class="mode-card" data-mode="machine">
-                            <div class="mode-icon">🏋️</div>
+                            <div class="mode-icon"><i data-lucide="dumbbell"></i></div>
                             <div class="mode-info"><div class="mode-name">Gym Machines</div><div class="mode-desc">Use gym machines for targeted resistance.</div></div>
                         </div>
                     </div>
-                    <button class="btn" id="continueModeBtn" disabled>⚡ Continue</button>
-                    <button class="btn-ghost" style="margin-top:10px;" id="backToSplits">← Back to Splits</button>
+                    <button class="btn" id="continueModeBtn" disabled><i data-lucide="zap"></i> Continue</button>
+                    <button class="btn-ghost" style="margin-top:10px;" id="backToSplits"><i data-lucide="arrow-left"></i> Back to Splits</button>
                 `;
                 document.querySelectorAll('.mode-card').forEach(card => {
                     card.addEventListener('click', function() {
@@ -575,7 +597,7 @@
                     });
                 });
                 document.getElementById('continueModeBtn').addEventListener('click', () => renderWorkout(splitId, selectedMode));
-                document.getElementById('backToSplits').addEventListener('click', () => renderSelectSplit());
+                if (window.lucide) lucide.createIcons(); document.getElementById('backToSplits').addEventListener('click', () => renderSelectSplit());
             }
 
             function renderWorkout(splitId, mode) {
@@ -609,14 +631,14 @@
                 .catch(err => console.error('❌ Exercise save failed:', err));
 
                 container.innerHTML = `
-                    <button class="btn-ghost" style="margin-bottom:10px;" id="backToMode">← Change Mode</button>
-                    <button class="btn-anatomy" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='anatomy.html'">🧬 Show Your Body Anatomy</button>
+                    <button class="btn-ghost" style="margin-bottom:10px;" id="backToMode"><i data-lucide="arrow-left"></i> Change Mode</button>
+                    <button class="btn-anatomy" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='anatomy.html'"><i data-lucide="dna"></i> Show Your Body Anatomy</button>
                     <div class="user-banner">
-                        <div>👤 <span>${currentUser.fullName}</span></div>
-                        <div>🎯 <span>${goalLabels[goal]}</span></div>
-                        <div>⚖️ <span>${weight} kg</span></div>
+                        <div><i data-lucide="user"></i><span>${currentUser.fullName}</span></div>
+                        <div><i data-lucide="target"></i><span>${goalLabels[goal]}</span></div>
+                        <div><i data-lucide="scale"></i><span>${weight} kg</span></div>
                     </div>
-                    <h2 class="section-title">🏋️ ${splitName} · ${modeName} · ${goalLabels[goal]}</h2>
+                    <h2 class="section-title"><i data-lucide="dumbbell"></i> ${splitName} · ${modeName} · ${goalLabels[goal]}</h2>
                     <div class="weekly-grid">
                         ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day,i) => {
                             const val = plan.schedule[i];
@@ -626,16 +648,16 @@
                     </div>
                     ${plan.workouts.map(w => `
                         <div class="exercise-card" style="margin-bottom:16px;">
-                            <div class="exercise-name">💪 ${w.name}</div>
-                            <div class="exercise-detail"><strong>🔥 Warm-Up:</strong> ${w.warmup}</div>
+                            <div class="exercise-name"><i data-lucide="dumbbell"></i> ${w.name}</div>
+                            <div class="exercise-detail"><strong><i data-lucide="flame"></i> Warm-Up:</strong> ${w.warmup}</div>
                             ${w.main.map(e => `<div class="exercise-detail" style="margin-top:6px;">• ${e.name} – ${e.sets} (Rest: ${e.rest})</div>`).join('')}
-                            <div class="exercise-detail" style="margin-top:6px;"><strong>🧘 Cool Down:</strong> ${w.cooldown}</div>
+                            <div class="exercise-detail" style="margin-top:6px;"><strong><i data-lucide="leaf"></i> Cool Down:</strong> ${w.cooldown}</div>
                         </div>
                     `).join('')}
                     <p style="font-size:11px; color:var(--text-tertiary); margin-top:4px;">Perform the corresponding workout on each day as shown in the schedule above.</p>
-                    <button class="btn" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='dashboard.html'">⚡ Go to Dashboard</button>
+                    <button class="btn" onclick="if(window.auraBtnLoading)auraBtnLoading(this,true);window.location.href='dashboard.html'"><i data-lucide="zap"></i> Go to Dashboard</button>
                 `;
-                document.getElementById('backToMode').addEventListener('click', () => { selectedMode = null; renderModeSelection(splitId); });
+                if (window.lucide) lucide.createIcons(); document.getElementById('backToMode').addEventListener('click', () => { selectedMode = null; renderModeSelection(splitId); });
             }
 
             // Initial load
@@ -660,5 +682,6 @@
         });
     </script>
     <script src="aura-loader.js"></script>
+<script>if (window.lucide) lucide.createIcons();</script>
 </body>
 </html>

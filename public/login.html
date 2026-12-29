@@ -345,7 +345,23 @@
         .delay-3 { animation-delay: 0.3s; opacity: 0; }
         .delay-4 { animation-delay: 0.4s; opacity: 0; }
 
-        /* 📱 Mobile full-screen */
+        /* Lucide icons (same style as dashboard/progress/profile) */
+.lucide { width: 1em; height: 1em; vertical-align: -0.125em; flex-shrink: 0; }
+.lucide[data-lucide="zap"], .lucide[data-lucide="footprints"] { color: #f97316; }
+.lucide[data-lucide="mail"], .lucide[data-lucide="user"], .lucide[data-lucide="scale"], .lucide[data-lucide="mars"], .lucide[data-lucide="smartphone"] { color: #0284c7; }
+.lucide[data-lucide="dumbbell"] { color: #7c3aed; }
+.lucide[data-lucide="venus"] { color: #ec4899; }
+.lucide[data-lucide="check"] { color: #059669; }
+.lucide[data-lucide="hourglass"], .lucide[data-lucide="triangle-alert"] { color: #d97706; }
+.lucide[data-lucide="x"], .lucide[data-lucide="lock"] { color: #dc2626; }
+.lucide[data-lucide="arrow-left"], .lucide[data-lucide="eye"], .lucide[data-lucide="eye-off"] { color: #475569; }
+.submit-btn .lucide[data-lucide="zap"], .submit-btn .lucide[data-lucide="hourglass"] { color: #7c2d12; }
+.submit-btn .lucide[data-lucide="lock"] { color: #991b1b; }
+.toast .lucide { margin-right: 0.35em; }
+.toast .lucide[data-lucide="check"] { color: #064e3b; }
+.toast .lucide[data-lucide="x"], .toast .lucide[data-lucide="lock"] { color: #7f1d1d; }
+.toast .lucide[data-lucide="triangle-alert"] { color: #451a03; }
+/* 📱 Mobile full-screen */
         @media (max-width: 480px) {
             body {
                 padding: 0;
@@ -364,16 +380,17 @@
         }
     </style>
     <link rel="stylesheet" href="aura-loader.css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
+    <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt"><i data-lucide="zap"></i></span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
     <div class="app-shell">
         <header class="header">
             <a href="index.html" class="logo-section">
-                <span class="logo-icon">⚡</span>
+                <span class="logo-icon"><i data-lucide="zap"></i></span>
                 <span class="logo-text"><span class="thin">aura</span>Fuel</span>
             </a>
-            <a href="index.html" class="back-btn">←</a>
+            <a href="index.html" class="back-btn"><i data-lucide="arrow-left"></i></a>
         </header>
         <main class="form-section">
             <div class="form-header animate-in delay-1">
@@ -381,13 +398,13 @@
                 <p class="form-subtitle">Don't have an account? <a href="signup.html">Sign Up</a></p>
             </div>
             <div class="login-tabs animate-in delay-2" id="loginTabs">
-                <button class="tab-btn active" data-tab="email">📧 Email</button>
-                <button class="tab-btn" data-tab="mobile">📱 Mobile</button>
+                <button class="tab-btn active" data-tab="email"><i data-lucide="mail"></i> Email</button>
+                <button class="tab-btn" data-tab="mobile"><i data-lucide="smartphone"></i> Mobile</button>
             </div>
             <div class="input-group animate-in delay-2" id="emailGroup">
                 <label class="input-label">Email Address</label>
                 <input type="email" class="input-field" id="emailInput" placeholder="you@example.com" autocomplete="email">
-                <span class="input-icon">✉️</span>
+                <span class="input-icon"><i data-lucide="mail"></i></span>
                 <p class="error-msg" id="emailError">Please enter a valid email</p>
             </div>
             <div class="input-group animate-in delay-2" id="mobileGroup" style="display:none;">
@@ -398,14 +415,14 @@
             <div class="input-group animate-in delay-3">
                 <label class="input-label">Password</label>
                 <input type="password" class="input-field" id="passwordInput" placeholder="Enter your password" autocomplete="current-password">
-                <span class="input-icon clickable" id="passwordToggle">👁️</span>
+                <span class="input-icon clickable" id="passwordToggle"><i data-lucide="eye"></i></span>
                 <p class="error-msg" id="passwordError">Password is required</p>
             </div>
             <div class="row-between animate-in delay-3">
                 <label class="remember-me"><input type="checkbox" id="rememberMe" checked> Remember me</label>
                 <a class="forgot-link" href="forgot-password.html">Forgot password?</a>
             </div>
-            <button class="submit-btn animate-in delay-4" id="submitBtn">⚡ Log In</button>
+            <button class="submit-btn animate-in delay-4" id="submitBtn"><i data-lucide="zap"></i> Log In</button>
         </main>
     </div>
     <div class="toast" id="toast"></div>
@@ -461,14 +478,14 @@
 
             passwordToggle.addEventListener('click', function() {
                 passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
-                this.textContent = passwordInput.type === 'password' ? '👁️' : '🙈';
+                this.innerHTML = passwordInput.type === 'password' ? '<i data-lucide="eye"></i>' : '<i data-lucide="eye-off"></i>'; if (window.lucide) lucide.createIcons();
             });
 
             emailInput.addEventListener('input', () => emailError.classList.remove('show'));
             passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
 
             function showToast(msg, isSuccess = false) {
-                toast.textContent = msg;
+                const auraToastIcon = msg.startsWith('✅') ? 'check' : msg.startsWith('🔒') ? 'lock' : (msg.startsWith('⚠') ? 'triangle-alert' : (isSuccess ? 'check' : 'x')); toast.innerHTML = '<i data-lucide="' + auraToastIcon + '"></i>'; toast.appendChild(document.createTextNode(msg.replace(/^(✅|❌|🔒|⚠️|⚠) /, ''))); if (window.lucide) lucide.createIcons();
                 toast.className = 'toast ' + (isSuccess ? 'success' : '');
                 toast.classList.add('show');
                 setTimeout(() => toast.classList.remove('show'), 2500);
@@ -492,13 +509,13 @@
                     clearInterval(lockoutTimer);
                     lockoutTimer = null;
                     submitBtn.disabled = false;
-                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Log In'; if (window.lucide) lucide.createIcons();
                     passwordInput.disabled = false;
                     emailInput.disabled = false;
                     mobileInput.disabled = false;
                     return;
                 }
-                submitBtn.textContent = `🔒 Try again in ${remaining}s`;
+                submitBtn.innerHTML = `<i data-lucide="lock"></i> Try again in ${remaining}s`; if (window.lucide) lucide.createIcons();
             }
 
             function validateForm() {
@@ -528,11 +545,11 @@
             submitBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 submitBtn.disabled = true;
-                if(window.auraBtnLoading)auraBtnLoading(submitBtn,true);else submitBtn.textContent = '⏳ Logging in...';
+                if(window.auraBtnLoading)auraBtnLoading(submitBtn,true);else submitBtn.innerHTML = '<i data-lucide="hourglass"></i> Logging in...'; if (window.lucide) lucide.createIcons();
 
                 if (!validateForm()) {
                     submitBtn.disabled = false;
-                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Log In'; if (window.lucide) lucide.createIcons();
                     showToast('Please fill all fields correctly', false);
                     return;
                 }
@@ -576,7 +593,7 @@
                     // ❌ Wrong password
                     if (status === 401 || status === 400) {
                         submitBtn.disabled = false;
-                        if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
+                        if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Log In'; if (window.lucide) lucide.createIcons();
                         const left = data.attemptsRemaining;
                         if (left != null) {
                             const word = left === 1 ? 'attempt' : 'attempts';
@@ -589,14 +606,14 @@
 
                     // Other error
                     submitBtn.disabled = false;
-                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Log In'; if (window.lucide) lucide.createIcons();
                     showToast(data.message || '❌ Login failed', false);
                 })
                 .catch(err => {
                     console.error('Error:', err);
                     showToast('❌ Server error. Try again.', false);
                     submitBtn.disabled = false;
-                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.textContent = '⚡ Log In';
+                    if(!(window.auraBtnLoading&&auraBtnLoading(submitBtn,false)))submitBtn.innerHTML = '<i data-lucide="zap"></i> Log In'; if (window.lucide) lucide.createIcons();
                 });
             });
 
@@ -609,5 +626,6 @@
         })();
     </script>
     <script src="aura-loader.js"></script>
+<script>if (window.lucide) lucide.createIcons();</script>
 </body>
 </html>

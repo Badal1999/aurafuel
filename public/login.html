@@ -573,7 +573,7 @@
                     // ✅ Success
                     if (data.token) {
                         const storage = rememberMe ? localStorage : sessionStorage;
-                        storage.setItem('aurafuel_token', data.token);
+                        storage.setItem('aurafuel_token', data.token); localStorage.setItem('aurafuel_hasAccount', '1');
                         storage.setItem('aurafuel_currentUser', JSON.stringify(data.user));
                         showToast('✅ Welcome back, ' + data.user.fullName.split(' ')[0] + '!', true);
                         setTimeout(() => {

@@ -640,7 +640,7 @@
             .then(res => res.json())
             .then(data => {
                 if (data.token) {
-                    localStorage.setItem('aurafuel_token', data.token);
+                    localStorage.setItem('aurafuel_token', data.token); localStorage.setItem('aurafuel_hasAccount', '1');
                     localStorage.setItem('aurafuel_currentUser', JSON.stringify(data.user));
                     showToast('✅ Account Created! Redirecting...', true);
                     setTimeout(() => { window.location.href = 'onboarding.html'; }, 1500);

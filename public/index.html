@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <script>
+        try {
+            var aurafuelToken = localStorage.getItem('aurafuel_token') || sessionStorage.getItem('aurafuel_token');
+            var aurafuelUser = localStorage.getItem('aurafuel_currentUser') || sessionStorage.getItem('aurafuel_currentUser');
+            if (aurafuelToken && aurafuelUser) {
+                location.replace('dashboard.html');
+            } else if (localStorage.getItem('aurafuel_hasAccount') === '1') {
+                location.replace('login.html');
+            }
+        } catch (e) {}
+    </script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />

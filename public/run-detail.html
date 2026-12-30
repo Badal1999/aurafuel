@@ -4,8 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>⚡ auraFuel · Run Details</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
+        .lucide { vertical-align: -3px; flex-shrink: 0; }
+        .lucide-zap, .lucide-flame { color: #f97316; }
+        .lucide-droplet, .lucide-wind { color: #0284c7; }
+        .lucide-activity, .lucide-footprints, .lucide-route, .lucide-dices, .lucide-bar-chart-3, .lucide-trending-up { color: #7c3aed; }
+        .lucide-check-circle-2, .lucide-turtle, .lucide-tree-pine { color: #059669; }
+        .lucide-alert-triangle, .lucide-target, .lucide-flag { color: #d97706; }
+        .lucide-x-circle, .lucide-trash-2, .lucide-map-pin { color: #dc2626; }
+        .lucide-arrow-left, .lucide-mountain, .lucide-ruler, .lucide-timer, .lucide-clock, .lucide-home, .lucide-play, .lucide-pause { color: #64748b; }
+        .type-chip .emoji .lucide, .run-emoji .lucide { width: 24px; height: 24px; }
+        .run-emoji-big .lucide { width: 44px; height: 44px; }
+        .main-btn .lucide { width: 28px; height: 28px; color: #fff; }
         :root {
             --bg: #ffffff;
             --surface: #fafafa;
@@ -316,7 +328,7 @@
     <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
 <div class="app-shell">
     <header class="header">
-        <div class="back-btn" id="backBtn">←</div>
+        <div class="back-btn" id="backBtn"><i data-lucide="arrow-left" width="20" height="20"></i></div>
         <div class="header-title">Run Details</div>
     </header>
 
@@ -325,7 +337,7 @@
     </div>
 </div>
 
-<div class="toast" id="toast">✅</div>
+<div class="toast" id="toast"><i data-lucide="check-circle-2" width="18" height="18"></i></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -347,22 +359,22 @@
     const toast       = document.getElementById('toast');
 
     const RUN_MAP = {
-        easy_jog:     { name: 'Easy Jog',     emoji: '🐢' },
-        long_run:     { name: 'Long Run',     emoji: '🛣️' },
-        tempo_run:    { name: 'Tempo',        emoji: '⚡' },
-        intervals:    { name: 'Intervals',    emoji: '🔥' },
-        fartlek:      { name: 'Fartlek',      emoji: '🎲' },
-        hill_repeats: { name: 'Hill Repeats', emoji: '⛰️' },
-        sprint:       { name: 'Sprint',       emoji: '💨' },
-        trail_run:    { name: 'Trail Run',    emoji: '🌲' },
-        treadmill:    { name: 'Treadmill',    emoji: '🏠' }
+        easy_jog:     { name: 'Easy Jog',     emoji: '<i data-lucide="turtle" width="20" height="20"></i>' },
+        long_run:     { name: 'Long Run',     emoji: '<i data-lucide="route" width="20" height="20"></i>' },
+        tempo_run:    { name: 'Tempo',        emoji: '<i data-lucide="zap" width="20" height="20"></i>' },
+        intervals:    { name: 'Intervals',    emoji: '<i data-lucide="flame" width="20" height="20"></i>' },
+        fartlek:      { name: 'Fartlek',      emoji: '<i data-lucide="dices" width="20" height="20"></i>' },
+        hill_repeats: { name: 'Hill Repeats', emoji: '<i data-lucide="mountain" width="20" height="20"></i>' },
+        sprint:       { name: 'Sprint',       emoji: '<i data-lucide="wind" width="20" height="20"></i>' },
+        trail_run:    { name: 'Trail Run',    emoji: '<i data-lucide="tree-pine" width="20" height="20"></i>' },
+        treadmill:    { name: 'Treadmill',    emoji: '<i data-lucide="home" width="20" height="20"></i>' }
     };
 
     let leafletMap = null;
 
     let toastTimer = null;
     function showToast(msg, type = 'success') {
-        toast.textContent = msg;
+        toast.innerHTML = msg; lucide.createIcons();
         toast.className = 'toast';
         if (type === 'error') toast.classList.add('error');
         toast.classList.add('show');
@@ -539,16 +551,16 @@
             });
             if (!res.ok) throw new Error('Not found');
             const data = await res.json();
-            render(data.run);
+            render(data.run); lucide.createIcons();
         } catch (err) {
             console.error(err);
-            mainContent.innerHTML = '<div class="loading">Run not found ❌</div>';
+            mainContent.innerHTML = '<div class="loading">Run not found <i data-lucide="x-circle" width="18" height="18"></i></div>';
             showToast('Failed to load run', 'error');
         }
     }
 
     function render(run) {
-        const t = RUN_MAP[run.runType] || { name: run.runType, emoji: '🏃' };
+        const t = RUN_MAP[run.runType] || { name: run.runType, emoji: '<i data-lucide="activity" width="20" height="20"></i>' };
         const sec = run.duration || 0;
         const km = run.distance || 0;
         const pace = fmtPace(sec, km);
@@ -573,14 +585,14 @@
             ${hasRoute
                 ? `<div class="map-wrap"><div id="routeMap"></div></div>`
                 : `<div class="map-placeholder">
-                        <div class="map-placeholder-text">📍 No route data</div>
+                        <div class="map-placeholder-text"><i data-lucide="map-pin" width="18" height="18"></i> No route data</div>
                         <div class="map-placeholder-sub">This run has no GPS track</div>
                     </div>`
             }
 
             <!-- Stats -->
             <div class="section">
-                <div class="section-label">📊 Stats</div>
+                <div class="section-label"><i data-lucide="bar-chart-3" width="20" height="20"></i> Stats</div>
                 <div class="stats-grid">
                     <div class="stat-box">
                         <div class="stat-big">${km.toFixed(2)}<span class="unit">km</span></div>
@@ -603,7 +615,7 @@
 
             <!-- Elevation -->
             <div class="section">
-                <div class="section-label">⛰️ Elevation</div>
+                <div class="section-label"><i data-lucide="mountain" width="20" height="20"></i> Elevation</div>
                 ${hasElev
                     ? `<div class="elev-grid">
                         <div class="elev-box">
@@ -633,18 +645,18 @@
 
             <!-- Elevation Chart -->
             <div class="section">
-                <div class="section-label">📈 Elevation Profile</div>
+                <div class="section-label"><i data-lucide="trending-up" width="20" height="20"></i> Elevation Profile</div>
                 ${hasRoute && hasElev
                     ? `<div class="chart-box" id="elevChart"></div>`
                     : `<div class="chart-placeholder">
-                            <div class="map-placeholder-text">${hasRoute ? '📍 No elevation data' : '📍 No route data'}</div>
+                            <div class="map-placeholder-text">${hasRoute ? '<i data-lucide="map-pin" width="18" height="18"></i> No elevation data' : '<i data-lucide="map-pin" width="18" height="18"></i> No route data'}</div>
                             <div class="map-placeholder-sub">${hasRoute ? 'Elevation not tracked' : 'No GPS track available'}</div>
                         </div>`
                 }
             </div>
 
             <!-- Delete -->
-            <button class="btn-delete" id="deleteBtn">🗑️ Delete This Run</button>
+            <button class="btn-delete" id="deleteBtn"><i data-lucide="trash-2" width="18" height="18"></i> Delete This Run</button>
         `;
 
         if (hasRoute) initMap(run.route);
@@ -687,7 +699,7 @@
             });
             L.marker(latlngs[0], { icon: startIcon })
                 .addTo(leafletMap)
-                .bindPopup('🟢 Start');
+                .bindPopup('<i data-lucide="circle-dot" width="18" height="18" style="color:#059669"></i> Start');
 
             const endIcon = L.divIcon({
                 className: '',
@@ -697,7 +709,7 @@
             });
             L.marker(latlngs[latlngs.length - 1], { icon: endIcon })
                 .addTo(leafletMap)
-                .bindPopup('🔴 End');
+                .bindPopup('<i data-lucide="circle-dot" width="18" height="18" style="color:#dc2626"></i> End'); leafletMap.on('popupopen', () => lucide.createIcons());
 
             leafletMap.fitBounds(polyline.getBounds(), { padding: [24, 24] });
 
@@ -713,10 +725,10 @@
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!res.ok) throw new Error('Delete failed');
-            showToast('🗑️ Run deleted');
+            showToast('<i data-lucide="trash-2" width="18" height="18"></i> Run deleted');
             setTimeout(() => window.location.href = 'run.html', 600);
         } catch (err) {
-            showToast('❌ Delete failed', 'error');
+            showToast('<i data-lucide="x-circle" width="18" height="18"></i> Delete failed', 'error');
         }
     }
 
@@ -725,7 +737,7 @@
         window.location.href = 'run.html';
     });
 
-    loadRun();
+    lucide.createIcons(); loadRun();
 })();
 </script>
     <script src="aura-loader.js"></script>

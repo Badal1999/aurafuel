@@ -4,7 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>⚡ auraFuel · Run</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+        .lucide { vertical-align: -3px; flex-shrink: 0; }
+        .lucide-zap, .lucide-flame { color: #f97316; }
+        .lucide-droplet, .lucide-wind { color: #0284c7; }
+        .lucide-activity, .lucide-footprints, .lucide-route, .lucide-dices, .lucide-bar-chart-3, .lucide-trending-up { color: #7c3aed; }
+        .lucide-check-circle-2, .lucide-turtle, .lucide-tree-pine { color: #059669; }
+        .lucide-alert-triangle, .lucide-target, .lucide-flag { color: #d97706; }
+        .lucide-x-circle, .lucide-trash-2, .lucide-map-pin { color: #dc2626; }
+        .lucide-arrow-left, .lucide-mountain, .lucide-ruler, .lucide-timer, .lucide-clock, .lucide-home, .lucide-play, .lucide-pause { color: #64748b; }
+        .type-chip .emoji .lucide, .run-emoji .lucide { width: 24px; height: 24px; }
+        .run-emoji-big .lucide { width: 44px; height: 44px; }
+        .main-btn .lucide { width: 28px; height: 28px; color: #fff; }
         :root {
             --bg: #ffffff;
             --surface: #fafafa;
@@ -146,7 +158,7 @@
             0%, 100% { box-shadow: 0 20px 60px var(--accent-glow), 0 0 0 12px rgba(249,115,22,0.08); }
             50%      { box-shadow: 0 20px 60px var(--accent-glow), 0 0 0 24px rgba(249,115,22,0.04); }
         }
-        .big-run-btn .icon { font-size: 42px; }
+        
         .big-run-btn .label { font-size: 20px; font-weight: 800; letter-spacing: 3px; }
 
         .selected-pill {
@@ -443,31 +455,31 @@
     <div class="aura-loader" id="auraLoader" role="status" aria-label="Loading"><div class="blob blob-sky" aria-hidden="true"></div><div class="blob blob-orange" aria-hidden="true"></div><div class="brand" aria-hidden="true"><span class="bolt">⚡</span>auraFuel</div><div class="aura-dots" aria-hidden="true"><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span><span class="dot-wrap"><span class="dot"></span><span class="shadow"></span></span></div><p class="loading-note" aria-hidden="true">loading your aura<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div><noscript><style>.aura-loader{display:none!important}</style></noscript>
 <div class="app-shell">
     <header class="header">
-        <div class="back-btn" id="backBtn">←</div>
-        <div class="header-title">🏃 Run</div>
+        <div class="back-btn" id="backBtn"><i data-lucide="arrow-left" width="20" height="20"></i></div>
+        <div class="header-title"><i data-lucide="activity" width="20" height="20"></i> Run</div>
     </header>
 
     <!-- IDLE -->
     <div class="view active" id="idleView">
         <div class="card-row">
             <button class="action-card" id="activityCard">
-                <div class="card-icon">📊</div>
+                <div class="card-icon"><i data-lucide="bar-chart-3" width="20" height="20"></i></div>
                 <div class="card-name">Activity</div>
                 <div class="card-sub" id="activitySub">View your runs</div>
             </button>
             <button class="action-card" id="guidedRunsCard">
-                <div class="card-icon">🎯</div>
+                <div class="card-icon"><i data-lucide="target" width="20" height="20"></i></div>
                 <div class="card-name">Guided Runs</div>
                 <div class="card-sub">9 run types</div>
             </button>
         </div>
 
         <button class="big-run-btn" id="startBtn">
-            <span class="icon">🏃</span>
+            
             <span class="label">RUN</span>
         </button>
 
-        <div class="selected-pill" id="selectedPill">🐢 Easy Jog</div>
+        <div class="selected-pill" id="selectedPill"><i data-lucide="turtle" width="20" height="20"></i> Easy Jog</div>
         <div class="idle-hint">Tap to start</div>
     </div>
 
@@ -493,7 +505,7 @@
 
         <div class="main-btn-wrap" id="mainBtnWrap">
             <div class="hold-ring" id="holdRing"></div>
-            <button class="main-btn" id="mainBtn">⏸</button>
+            <button class="main-btn" id="mainBtn"><i data-lucide="pause" width="18" height="18"></i></button>
         </div>
         <div class="main-btn-hint" id="mainBtnHint">Tap to pause · Hold 2s to end</div>
     </div>
@@ -507,7 +519,7 @@
     <!-- ACTIVITY OVERLAY -->
     <div class="overlay" id="activityOverlay">
         <div class="sheet">
-            <div class="sheet-title">📊 Your Activity</div>
+            <div class="sheet-title"><i data-lucide="bar-chart-3" width="20" height="20"></i> Your Activity</div>
             <div class="sheet-sub">Today's running summary</div>
 
             <div class="stats-grid">
@@ -537,7 +549,7 @@
     <!-- GUIDED RUNS OVERLAY -->
     <div class="overlay" id="guidedRunsOverlay">
         <div class="sheet">
-            <div class="sheet-title">🎯 Guided Runs</div>
+            <div class="sheet-title"><i data-lucide="target" width="20" height="20"></i> Guided Runs</div>
             <div class="sheet-sub">Choose your run type</div>
             <div class="type-grid" id="typeGrid"></div>
         </div>
@@ -546,7 +558,7 @@
     <!-- SUMMARY -->
     <div class="overlay" id="summaryOverlay">
         <div class="sheet">
-            <div class="sheet-title">✅ Run Complete!</div>
+            <div class="sheet-title"><i data-lucide="check-circle-2" width="18" height="18"></i> Run Complete!</div>
             <div class="sheet-sub">Confirm distance before saving</div>
 
             <div class="summary-row">
@@ -576,7 +588,7 @@
     </div>
 </div>
 
-<div class="toast" id="toast">✅</div>
+<div class="toast" id="toast"><i data-lucide="check-circle-2" width="18" height="18"></i></div>
 
 <script>
 (function() {
@@ -593,15 +605,15 @@
 
     // ─── Run types with MET ───
     const RUN_TYPES = [
-        { id:'easy_jog',     name:'Easy Jog',     emoji:'🐢', met: 7.0  },
-        { id:'long_run',     name:'Long Run',     emoji:'🛣️', met: 8.5  },
-        { id:'tempo_run',    name:'Tempo',        emoji:'⚡', met: 10.0 },
-        { id:'intervals',    name:'Intervals',    emoji:'🔥', met: 12.0 },
-        { id:'fartlek',      name:'Fartlek',      emoji:'🎲', met: 9.5  },
-        { id:'hill_repeats', name:'Hill Repeats', emoji:'⛰️', met: 11.0 },
-        { id:'sprint',       name:'Sprint',       emoji:'💨', met: 14.0 },
-        { id:'trail_run',    name:'Trail Run',    emoji:'🌲', met: 9.0  },
-        { id:'treadmill',    name:'Treadmill',    emoji:'🏠', met: 8.0  }
+        { id:'easy_jog',     name:'Easy Jog',     emoji:'<i data-lucide="turtle" width="20" height="20"></i>', met: 7.0  },
+        { id:'long_run',     name:'Long Run',     emoji:'<i data-lucide="route" width="20" height="20"></i>', met: 8.5  },
+        { id:'tempo_run',    name:'Tempo',        emoji:'<i data-lucide="zap" width="20" height="20"></i>', met: 10.0 },
+        { id:'intervals',    name:'Intervals',    emoji:'<i data-lucide="flame" width="20" height="20"></i>', met: 12.0 },
+        { id:'fartlek',      name:'Fartlek',      emoji:'<i data-lucide="dices" width="20" height="20"></i>', met: 9.5  },
+        { id:'hill_repeats', name:'Hill Repeats', emoji:'<i data-lucide="mountain" width="20" height="20"></i>', met: 11.0 },
+        { id:'sprint',       name:'Sprint',       emoji:'<i data-lucide="wind" width="20" height="20"></i>', met: 14.0 },
+        { id:'trail_run',    name:'Trail Run',    emoji:'<i data-lucide="tree-pine" width="20" height="20"></i>', met: 9.0  },
+        { id:'treadmill',    name:'Treadmill',    emoji:'<i data-lucide="home" width="20" height="20"></i>', met: 8.0  }
     ];
     const RUN_MAP = {};
     RUN_TYPES.forEach(t => RUN_MAP[t.id] = t);
@@ -759,7 +771,7 @@
     // ─── Toast ───
     let toastTimer = null;
     function showToast(msg, type = 'success') {
-        toast.textContent = msg;
+        toast.innerHTML = msg; lucide.createIcons();
         toast.className = 'toast';
         if (type === 'warning') toast.classList.add('warning');
         if (type === 'error')   toast.classList.add('error');
@@ -830,7 +842,7 @@
     // ─── Render helpers ───
     function renderSelectedPill() {
         const t = RUN_MAP[selectedType];
-        selectedPill.textContent = `${t.emoji} ${t.name}`;
+        selectedPill.innerHTML = `${t.emoji} ${t.name}`; lucide.createIcons();
     }
 
     function renderTypeGrid() {
@@ -842,7 +854,7 @@
             chip.addEventListener('click', () => {
                 selectedType = t.id;
                 renderSelectedPill();
-                renderTypeGrid();
+                renderTypeGrid(); lucide.createIcons();
                 guidedRunsOverlay.classList.remove('show');
                 showToast(`${t.emoji} ${t.name} selected`);
             });
@@ -868,7 +880,7 @@
 
             const todayRuns = runs.filter(r => r.date === today);
             renderTotals(todayRuns);
-            renderGroupedRuns(runs);
+            renderGroupedRuns(runs); lucide.createIcons();
             updateActivitySubtitle(todayRuns);
         } catch (err) {
             runsList.innerHTML = '<div class="empty-state">Could not load runs</div>';
@@ -903,7 +915,7 @@
 
     function renderGroupedRuns(runs) {
         if (!runs.length) {
-            runsList.innerHTML = '<div class="empty-state">No runs yet 🏃</div>';
+            runsList.innerHTML = '<div class="empty-state">No runs yet <i data-lucide="activity" width="20" height="20"></i></div>'; lucide.createIcons();
             return;
         }
         const groups = {};
@@ -934,7 +946,7 @@
     }
 
     function createRunCard(run) {
-        const t = RUN_MAP[run.runType] || { emoji: '🏃', name: run.runType };
+        const t = RUN_MAP[run.runType] || { emoji: '<i data-lucide="activity" width="20" height="20"></i>', name: run.runType };
         const card = document.createElement('div');
         card.className = 'run-card';
 
@@ -945,10 +957,10 @@
             <div class="run-emoji">${t.emoji}</div>
             <div class="run-info">
                 <div class="run-name">${t.name}</div>
-                <div class="run-time">🕐 ${timeRange}</div>
+                <div class="run-time"><i data-lucide="clock" width="16" height="16"></i> ${timeRange}</div>
                 <div class="run-meta">${fmtTime((run.duration||0)*1000)} · ${run.distance} km · ${pace} /km · ${run.calories} kcal</div>
             </div>
-            <button class="run-delete" data-id="${run._id}">🗑️</button>
+            <button class="run-delete" data-id="${run._id}"><i data-lucide="trash-2" width="18" height="18"></i></button>
         `;
         card.style.cursor = 'pointer';
         card.addEventListener('click', (e) => {
@@ -970,17 +982,17 @@
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!res.ok) throw new Error('Delete failed');
-            showToast('🗑️ Deleted');
+            showToast('<i data-lucide="trash-2" width="18" height="18"></i> Deleted');
             await loadAllRuns();
         } catch (err) {
-            showToast('❌ Delete failed', 'error');
+            showToast('<i data-lucide="x-circle" width="18" height="18"></i> Delete failed', 'error');
         }
     }
 
     // ─── Guided runs overlay ───
     function openGuidedRuns() {
         if (state !== 'idle') return;
-        renderTypeGrid();
+        renderTypeGrid(); lucide.createIcons();
         guidedRunsOverlay.classList.add('show');
     }
 
@@ -1058,13 +1070,13 @@
     function requestPermissions() {
         return new Promise(resolve => {
             if (!('geolocation' in navigator)) {
-                showToast('❌ GPS not supported', 'error'); resolve(false); return;
+                showToast('<i data-lucide="x-circle" width="18" height="18"></i> GPS not supported', 'error'); resolve(false); return;
             }
             navigator.geolocation.getCurrentPosition(
                 () => resolve(true),
                 (err) => {
                     console.warn('Permission:', err);
-                    showToast('⚠️ GPS denied.', 'warning');
+                    showToast('<i data-lucide="alert-triangle" width="18" height="18"></i> GPS denied.', 'warning');
                     resolve(false);
                 },
                 { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
@@ -1119,7 +1131,7 @@
         initAudio();
         state = 'requesting';
         startBtn.style.opacity = '0.6';
-        showToast('📍 Requesting GPS permission...');
+        showToast('<i data-lucide="map-pin" width="18" height="18"></i> Requesting GPS permission...');
 
         const gpsOk = await requestPermissions();
 
@@ -1153,14 +1165,14 @@
         timeVal.textContent = '00:00:00';
         paceVal.textContent = '—';
         pausedBadge.style.display = 'none';
-        mainBtn.textContent = '⏸';
+        mainBtn.innerHTML = '<i data-lucide="pause" width="28" height="28" style="color:#fff"></i>'; lucide.createIcons();
         mainBtn.classList.remove('paused');
         mainBtnHint.textContent = 'Tap to pause · Hold 2s to end';
 
         if (gpsEnabled) startGPS();
         timerInterval = setInterval(tick, 250);
         requestWakeLock();
-        showToast('🏃 Run started!');
+        showToast('<i data-lucide="activity" width="20" height="20"></i> Run started!');
     }
 
     // ─── Pause / Resume ───
@@ -1170,21 +1182,21 @@
             clearInterval(timerInterval);
             timerInterval = null;
             pausedBadge.style.display = 'inline-block';
-            mainBtn.textContent = '▶';
+            mainBtn.innerHTML = '<i data-lucide="play" width="28" height="28" style="color:#fff"></i>'; lucide.createIcons();
             mainBtn.classList.add('paused');
             mainBtnHint.textContent = 'Tap to resume · Hold 2s to end';
             playPauseSound();
-            showToast('⏸ Paused');
+            showToast('<i data-lucide="pause" width="18" height="18"></i> Paused');
         } else if (state === 'paused') {
             state = 'running';
             startTimestamp = Date.now() - elapsedMs;
             timerInterval = setInterval(tick, 250);
             pausedBadge.style.display = 'none';
-            mainBtn.textContent = '⏸';
+            mainBtn.innerHTML = '<i data-lucide="pause" width="28" height="28" style="color:#fff"></i>'; lucide.createIcons();
             mainBtn.classList.remove('paused');
             mainBtnHint.textContent = 'Tap to pause · Hold 2s to end';
             playResumeSound();
-            showToast('▶ Resumed');
+            showToast('<i data-lucide="play" width="18" height="18"></i> Resumed');
         }
     }
 
@@ -1271,14 +1283,14 @@
             });
         }
         summaryOverlay.classList.add('show');
-        showToast('🏁 Run ended');
+        showToast('<i data-lucide="flag" width="18" height="18"></i> Run ended');
     }
 
     // ─── Discard ───
     function handleDiscard() {
         summaryOverlay.classList.remove('show');
         resetToIdle();
-        showToast('🗑️ Run discarded', 'warning');
+        showToast('<i data-lucide="trash-2" width="18" height="18"></i> Run discarded', 'warning');
     }
 
     function resetToIdle() {
@@ -1298,7 +1310,7 @@
         runView.classList.remove('active');
         idleView.classList.add('active');
         pausedBadge.style.display = 'none';
-        mainBtn.textContent = '⏸';
+        mainBtn.innerHTML = '<i data-lucide="pause" width="28" height="28" style="color:#fff"></i>'; lucide.createIcons();
         mainBtn.classList.remove('paused');
         mainBtnHint.textContent = 'Tap to pause · Hold 2s to end';
     }
@@ -1307,7 +1319,7 @@
     async function handleSave() {
         const km = parseFloat(summaryDistance.value);
         if (!km || km <= 0 || isNaN(km)) {
-            showToast('❌ Distance required (min 0.01 km)', 'error');
+            showToast('<i data-lucide="x-circle" width="18" height="18"></i> Distance required (min 0.01 km)', 'error');
             summaryDistance.focus();
             return;
         }
@@ -1342,11 +1354,11 @@
 
             summaryOverlay.classList.remove('show');
             resetToIdle();
-            showToast('✅ Run saved!');
+            showToast('<i data-lucide="check-circle-2" width="18" height="18"></i> Run saved!');
             await loadAllRuns();
         } catch (err) {
             console.error(err);
-            showToast('❌ Save failed, try again', 'error');
+            showToast('<i data-lucide="x-circle" width="18" height="18"></i> Save failed, try again', 'error');
         } finally {
             saveBtn.disabled = false;
             saveBtn.textContent = 'Save Run';

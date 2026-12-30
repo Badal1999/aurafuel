@@ -1039,8 +1039,8 @@
     document.getElementById('dropdownViewRun').addEventListener('click', () => window.location.href = 'run.html');
     document.getElementById('dropdownLogout').addEventListener('click', () => {
         if (confirm('Logout?')) {
-            if(window.auraBtnLoading)auraBtnLoading(document.getElementById('dropdownLogout'),true);localStorage.removeItem('aurafuel_currentUser');
-            sessionStorage.removeItem('aurafuel_currentUser');
+            if(window.auraBtnLoading)auraBtnLoading(document.getElementById('dropdownLogout'),true);localStorage.removeItem('aurafuel_currentUser'); localStorage.removeItem('aurafuel_token');
+            sessionStorage.removeItem('aurafuel_currentUser'); sessionStorage.removeItem('aurafuel_token');
             window.location.href = 'login.html';
         }
     });

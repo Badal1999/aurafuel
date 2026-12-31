@@ -443,9 +443,9 @@
             </div>
             <div class="input-group">
                 <label class="input-label">Password</label>
-                <input type="password" class="input-field" id="password" placeholder="Min. 6 characters" autocomplete="new-password">
+                <input type="password" class="input-field" id="password" placeholder="Min. 10 characters" autocomplete="new-password">
                 <span class="input-icon clickable" id="passwordToggle"><i data-lucide="eye"></i></span>
-                <p class="error-msg" id="passwordError">Password must be at least 6 characters</p>
+                <p class="error-msg" id="passwordError">Password must be at least 10 characters</p>
             </div>
             <div class="input-group">
                 <label class="input-label">Your Goal</label>
@@ -591,7 +591,7 @@
             if (fullNameInput.value.trim().length < 2) { nameError.classList.add('show'); valid = false; }
             if (mobileInput.value.replace(/\D/g, '').length !== 10) { mobileError.classList.add('show'); valid = false; }
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) { emailError.classList.add('show'); valid = false; }
-            if (passwordInput.value.length < 6) { passwordError.classList.add('show'); valid = false; }
+            if (passwordInput.value.length < 10) { passwordError.classList.add('show'); valid = false; }
             return valid;
         }
 

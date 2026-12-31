@@ -295,6 +295,9 @@ router.post('/send-otp', async (req, res) => {
 router.post('/signup', async (req, res) => {
     try {
         const { fullName, email, mobile, password, gender, age, weight, goal, otp } = req.body;
+        if (!password || password.length < 10) {
+            return res.status(400).json({ message: 'Password must be at least 10 characters' });
+        }
 
         const existingUser = await User.findOne({ $or: [{ email }, { mobile }] });
         if (existingUser) {
@@ -368,7 +371,7 @@ router.post('/forgot-password', async (req, res) => {
 
         const user = await User.findOne({ email: email.toLowerCase() });
         if (!user) {
-            return res.status(400).json({ message: 'No account found with this email' });
+            return res.json({ message: 'If an account exists with this email, an OTP has been sent.', cooldownSec: rl.cooldownSec });
         }
 
         await Otp.deleteMany({ email });
@@ -386,7 +389,7 @@ router.post('/forgot-password', async (req, res) => {
 
         await sendEmail(email, 'Reset Your auraFuel Password', html);
         res.json({
-            message: 'OTP sent to your email',
+            message: 'If an account exists with this email, an OTP has been sent.',
             cooldownSec: rl.cooldownSec
         });
     } catch (error) {
@@ -402,7 +405,7 @@ router.post('/reset-password', async (req, res) => {
     try {
         const { email, otp, newPassword } = req.body;
         if (!email || !otp || !newPassword) return res.status(400).json({ message: 'All fields are required' });
-        if (newPassword.length < 6) return res.status(400).json({ message: 'Password must be at least 6 characters' });
+        if (newPassword.length < 10) return res.status(400).json({ message: 'Password must be at least 10 characters' });
 
         const otpRecord = await Otp.findOne({ email });
         if (!otpRecord) return res.status(400).json({ message: 'OTP expired or not sent' });
